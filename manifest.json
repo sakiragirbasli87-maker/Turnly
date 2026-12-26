@@ -7,7 +7,7 @@
   "orientation": "portrait",
   "description": "Spiral takvimli, karanlık/aydınlık mod destekli abonelik süreleri takip uygulaması.",
   "background_color": "#0c1421",
-  "theme_color": "#0c1421",
+  "theme_color": "transparent",
   "icons": [
     {
       "src": "./icon-mask-192.png",
