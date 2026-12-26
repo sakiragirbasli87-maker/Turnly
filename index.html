@@ -1388,6 +1388,35 @@
       color: var(--text-secondary);
     }
 
+    .rate-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-stat);
+    }
+
+    .rate-list {
+      margin: 0;
+    }
+
+    .rate-list div {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rate-list dd {
+      margin: 0;
+    }
+
+    .rate-date {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
     .rate-note:empty {
       display: none;
     }
@@ -2292,7 +2321,14 @@
           <option value="USD">$ — ABD Doları (USD)</option>
           <option value="EUR">€ — Euro (EUR)</option>
         </select>
-        <p class="rate-note" id="rate-note"></p>
+      </div>
+
+      <div class="form-group">
+        <div class="form-label">Kullanılan kur</div>
+        <div class="rate-box">
+          <dl class="rate-list" id="rate-list"></dl>
+          <p class="rate-date" id="rate-date" role="status"></p>
+        </div>
       </div>
 
       <div class="pwa-box">
@@ -2875,8 +2911,8 @@
         }
       }
 
-      // Döviz kurları: 1 USD karşılığı. Yalnızca dövizli abonelik varsa indirilir;
-      // son kur saklanır, çevrimdışıyken o kullanılır.
+      // Döviz kurları: 1 USD karşılığı. Dövizli abonelik varsa veya ayarlar açılınca
+      // indirilir; son kur saklanır, çevrimdışıyken o kullanılır.
       const RATES_KEY = 'turnly_rates_v1';
       const RATES_MAX_AGE_MS = 60 * 60 * 1000;
       const RATES_RETRY_MS = 60 * 1000;
@@ -2895,6 +2931,7 @@
       ];
       let rates = loadRates();
       let ratesTriedAt = 0;
+      let ratesLoading = false;
 
       function validRates(r) {
         return Boolean(r) && r.TRY > 0 && r.EUR > 0 && Number.isFinite(r.TRY) && Number.isFinite(r.EUR) &&
@@ -2930,14 +2967,19 @@
         return null;
       }
 
-      async function refreshRates() {
+      async function refreshRates(always = false) {
         const now = Date.now();
-        if (!state.subs.some(sub => sub.currency !== state.currency)) return;
+        if (!always && !state.subs.some(sub => sub.currency !== state.currency)) return;
         if (rates && now - rates.fetchedAt < RATES_MAX_AGE_MS) return;
-        if (now - ratesTriedAt < RATES_RETRY_MS) return;
+        if (ratesLoading || (!always && now - ratesTriedAt < RATES_RETRY_MS)) return;
         ratesTriedAt = now;
+        ratesLoading = true;
         const fresh = await fetchRates();
-        if (!fresh) return;
+        ratesLoading = false;
+        if (!fresh) {
+          renderRates();
+          return;
+        }
         rates = fresh;
         try {
           localStorage.setItem(RATES_KEY, JSON.stringify(rates));
@@ -2979,6 +3021,26 @@
           state.subs.some(sub => sub.currency === code))
           .map(code => `${formatMoney(1, code)} = ${formatMoney(toLocal(1, code).price)}`);
         return parts.length > 0 ? `${parts.join(' · ')} (${d} ${MONTHS_TR[m - 1]} ${y} kuru)` : '';
+      }
+
+      // Ayarlardaki kur kutusu. 1 birim çok küçük kalıyorsa oran ters yazılır (1 Dolar = ₺…)
+      function renderRates() {
+        const list = document.getElementById('rate-list');
+        const note = document.getElementById('rate-date');
+        if (!rates) {
+          list.innerHTML = '';
+          note.textContent = ratesLoading ? 'Kur alınıyor…' : 'Kur alınamadı. İnternete bağlıyken ayarları yeniden aç.';
+          return;
+        }
+        const names = { TRY: 'Türk lirası', USD: 'Dolar', EUR: 'Euro' };
+        const base = state.currency;
+        list.innerHTML = Object.keys(CURRENCIES).filter(code => code !== base).map(code => {
+          const value = rates[base] / rates[code];
+          const [from, to, amount] = value < 0.1 ? [base, code, 1 / value] : [code, base, value];
+          return `<div><dt>1 ${names[from]}</dt><dd>${formatMoney(amount, to)}</dd></div>`;
+        }).join('');
+        const [y, m, d] = rates.date.split('-').map(Number);
+        note.textContent = `${d} ${MONTHS_TR[m - 1]} ${y} kuru. Dövizli abonelikler bu kurla çevrilir.`;
       }
 
       // Kur bilinmiyorsa farklı para birimleri toplanmaz, ayrı tutulur
@@ -4637,7 +4699,7 @@
           }
         }
         document.getElementById('setting-currency').value = state.currency;
-        document.getElementById('rate-note').textContent = rateText();
+        renderRates();
 
         const barList = document.getElementById('cat-bar-list');
         // Yüzdeler kendi para birimi içindeki paydır
@@ -4665,6 +4727,7 @@
       }
 
       document.getElementById('btn-info').addEventListener('click', () => {
+        refreshRates(true);
         renderInfoStats();
         openModal('modal-info');
       });
