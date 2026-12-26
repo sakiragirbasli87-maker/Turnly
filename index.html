@@ -921,6 +921,127 @@
       color: #71717a;
     }
 
+    /* Aylık fatura */
+    .receipt-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin: 0 0 22px;
+      padding: 12px;
+      border: none;
+      border-radius: 16px;
+      background: var(--surface-pill);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .receipt-btn:active {
+      transform: scale(0.98);
+    }
+
+    .receipt-dialog {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .receipt-dialog::backdrop {
+      background: transparent;
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .receipt-dim {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 12, 15, 0.62);
+    }
+
+    .receipt-scroll {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: calc(64px + env(safe-area-inset-top, 0px)) 0 calc(104px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* margin: auto kısa fişi ortalar, uzun fişte üst kısmın kırpılmasını önler */
+    .receipt-scroll canvas {
+      display: block;
+      flex: none;
+      margin: auto;
+      filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.3));
+    }
+
+    .receipt-stage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .receipt-slot {
+      position: absolute;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      height: 26px;
+      margin-left: calc(var(--slot-width) / -2);
+      width: var(--slot-width);
+      border-radius: 13px;
+      background: #000;
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+
+    .receipt-actions {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .receipt-actions button {
+      padding: 12px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      background: #4a4a50;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .receipt-actions button:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .receipt-dialog.printing .receipt-scroll,
+    .receipt-dialog.printing .receipt-actions {
+      visibility: hidden;
+    }
+
     /* Subscription List Rows */
     .sub-list {
       display: flex;
@@ -1655,6 +1776,13 @@
       </div>
     </section>
 
+    <button type="button" class="receipt-btn" id="btn-receipt">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/>
+      </svg>
+      Aylık fatura çıkar
+    </button>
+
     <!-- Upcoming List -->
     <section class="upcoming-section">
       <div class="upcoming-header">
@@ -1910,6 +2038,18 @@
       </div>
     </div>
   </div>
+
+  <!-- Monthly Receipt -->
+  <dialog class="receipt-dialog" id="receipt-dialog" aria-label="Aylık fatura">
+    <div class="receipt-dim" id="receipt-dim"></div>
+    <div class="receipt-scroll" id="receipt-scroll"></div>
+    <canvas class="receipt-stage" id="receipt-stage" aria-hidden="true"></canvas>
+    <div class="receipt-slot" id="receipt-slot" aria-hidden="true"></div>
+    <div class="receipt-actions" id="receipt-actions">
+      <button type="button" id="btn-receipt-close">Kapat</button>
+      <button type="button" id="btn-receipt-save">Görseli kaydet</button>
+    </div>
+  </dialog>
 
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -3195,6 +3335,7 @@
       // Keyboard navigation
       document.addEventListener('keydown', e => {
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+        if (elReceipt.open) return;
         if (document.querySelector('.modal-backdrop.open')) {
           if (e.key === 'Escape') {
             document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
@@ -3390,6 +3531,422 @@
         }
         document.getElementById('price-status').textContent =
           `Sıralama: ${elPriceSort.selectedOptions[0].textContent}, ${priceItems.length} sütun`;
+      });
+
+      // Aylık fatura: fiş tek bir görsele çizilir; animasyon ve kaydetme aynı görseli kullanır
+      const RECEIPT_WIDTH = 300;
+      const RECEIPT_SCALE = 3;
+      const RECEIPT_FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+      const elReceipt = document.getElementById('receipt-dialog');
+      const elReceiptScroll = document.getElementById('receipt-scroll');
+      const elReceiptStage = document.getElementById('receipt-stage');
+      const elReceiptSlot = document.getElementById('receipt-slot');
+      let receiptRun = null;
+      let receiptFile = null;
+
+      function monthTotals(y, m) {
+        const totals = {};
+        for (const { sub } of getMonthSubs(y, m)) addTo(totals, sub.currency, sub.price);
+        return splitTotals(totals);
+      }
+
+      function getReceiptData(y, m) {
+        const items = getMonthSubs(y, m).sort((a, b) => a.date - b.date);
+        const next = new Date(y, m + 1, 1);
+        const now = new Date();
+        const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const nextTotals = monthTotals(next.getFullYear(), next.getMonth());
+        return {
+          title: `${MONTHS_TR[m]} ${y}`,
+          printed: `Yazdırma: ${now.getDate()} ${MONTHS_TR[now.getMonth()]} ${now.getFullYear()}, ${clock}`,
+          rows: items.map(({ sub, date, paid }) => ({
+            name: sub.name,
+            detail: `${date.getDate()} ${MONTHS_SHORT_TR[m]} · ${sub.cycle === 'yearly' ? 'Her yıl' : 'Her ay'}${paid ? ' · Ödendi' : ''}`,
+            amount: formatMoney(Number(sub.price) || 0, sub.currency),
+            svg: renderBrandIcon(sub)
+          })),
+          total: monthTotals(y, m),
+          count: `${items.length} ödeme`,
+          next: [nextTotals.main, nextTotals.extra].filter(Boolean).join(' '),
+          stamp: items.every(item => item.paid) ? 'ÖDENDİ' : 'KAYITLI',
+          code: `TN-${y}${String(m + 1).padStart(2, '0')}-${String(items.length).padStart(2, '0')}`
+        };
+      }
+
+      function loadSvg(svg) {
+        return new Promise(resolve => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          const source = svg.replace(/<svg[^>]*>/, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="120" height="120">');
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(source);
+        });
+      }
+
+      function fitText(ctx, text, maxWidth) {
+        if (ctx.measureText(text).width <= maxWidth) return text;
+        const chars = [...text];
+        while (chars.length > 1 && ctx.measureText(chars.join('') + '…').width > maxWidth) chars.pop();
+        return chars.join('').trimEnd() + '…';
+      }
+
+      async function drawReceipt(data) {
+        const icons = await Promise.all(data.rows.map(row => loadSvg(row.svg)));
+        const W = RECEIPT_WIDTH;
+        const L = 22;
+        const R = W - 22;
+        const rowH = 40;
+        const extraH = data.total.extra ? 18 : 0;
+        const H = 126 + data.rows.length * rowH + 14 + 90 + extraH + 88;
+        const canvas = document.createElement('canvas');
+        canvas.width = W * RECEIPT_SCALE;
+        canvas.height = H * RECEIPT_SCALE;
+        canvas.style.width = `${W}px`;
+        canvas.style.height = `${H}px`;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(RECEIPT_SCALE, RECEIPT_SCALE);
+
+        // Kağıt ve tırtıklı alt kenar
+        const teeth = 30;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(W, 0);
+        ctx.lineTo(W, H - 6);
+        for (let i = teeth; i > 0; i--) {
+          ctx.lineTo((i - 0.5) * W / teeth, H);
+          ctx.lineTo((i - 1) * W / teeth, H - 6);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#fdfbf6';
+        ctx.fill();
+
+        const text = (value, x, y, size, weight, color, align = 'left') => {
+          ctx.font = `${weight} ${size}px ${RECEIPT_FONT}`;
+          ctx.fillStyle = color;
+          ctx.textAlign = align;
+          ctx.fillText(value, x, y);
+        };
+        const rule = y => {
+          ctx.strokeStyle = '#d6d2ca';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(L, y);
+          ctx.lineTo(R, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        };
+        const INK = '#1b1b1d';
+        const SOFT = '#75716b';
+        const RED = '#d0483e';
+
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '1.6px';
+        text('TURNLY · AYLIK FATURA', W / 2, 28, 9, 600, SOFT, 'center');
+        const half = ctx.measureText('TURNLY · AYLIK FATURA').width / 2;
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+        text('✦', W / 2 - half - 10, 28, 9, 600, RED, 'center');
+        text('✦', W / 2 + half + 10, 28, 9, 600, RED, 'center');
+        text(data.title, W / 2, 56, 23, 700, INK, 'center');
+        text(data.printed, W / 2, 76, 10.5, 500, SOFT, 'center');
+        rule(94);
+        text('Hizmet', L, 114, 10.5, 500, SOFT);
+        text('Tutar', R, 114, 10.5, 500, SOFT, 'right');
+
+        let y = 126;
+        data.rows.forEach((row, i) => {
+          if (icons[i]) {
+            ctx.save();
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(L, y + 3, 20, 20, 5);
+            else ctx.rect(L, y + 3, 20, 20);
+            ctx.clip();
+            ctx.drawImage(icons[i], L, y + 3, 20, 20);
+            ctx.restore();
+          }
+          text(row.amount, R, y + 12, 13, 700, INK, 'right');
+          const room = R - (L + 28) - ctx.measureText(row.amount).width - 10;
+          ctx.font = `600 13px ${RECEIPT_FONT}`;
+          text(fitText(ctx, row.name, room), L + 28, y + 12, 13, 600, INK);
+          text(row.detail, L + 28, y + 27, 10.5, 500, SOFT);
+          y += rowH;
+        });
+
+        y += 4;
+        rule(y);
+        y += 32;
+        text('Toplam', L, y, 12, 500, SOFT);
+        text(data.total.main, R, y, 23, 700, INK, 'right');
+        if (data.total.extra) {
+          y += 18;
+          text(data.total.extra, R, y, 13, 600, INK, 'right');
+        }
+        y += 24;
+        text('Ödeme sayısı', L, y, 11.5, 500, SOFT);
+        text(data.count, R, y, 11.5, 600, INK, 'right');
+        y += 20;
+        text('Gelecek ay', L, y, 11.5, 500, SOFT);
+        text(data.next, R, y, 11.5, 500, SOFT, 'right');
+        y += 16;
+        rule(y);
+        y += 14;
+
+        // Süs amaçlı barkod: aynı fiş numarası hep aynı deseni üretir
+        let seed = [...data.code].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+        ctx.fillStyle = '#3a3937';
+        for (let x = L; x < L + 178;) {
+          seed = (seed * 1103515245 + 12345) >>> 0;
+          const bar = 1 + ((seed >>> 16) % 3) * 0.6;
+          ctx.fillRect(x, y, bar, 28);
+          x += bar + 1.1 + ((seed >>> 20) % 2) * 0.7;
+        }
+        text(data.code + ' · Bilgi amaçlıdır', L + 89, y + 43, 9, 500, SOFT, 'center');
+
+        ctx.save();
+        ctx.translate(R - 31, y + 14);
+        ctx.rotate(-0.1);
+        ctx.strokeStyle = RED;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(-30, -11, 60, 22, 5);
+        else ctx.rect(-30, -11, 60, 22);
+        ctx.stroke();
+        text(data.stamp, 0, 3.6, 10, 700, RED, 'center');
+        ctx.restore();
+
+        return { canvas, height: H };
+      }
+
+      // Fişi yatay dilimlerle çizer. curl=1: yuvadan kıvrılarak çıkan kağıt, curl=0: dümdüz fiş.
+      function paintReceipt(ctx, dpr, viewW, viewH, paper, { top, emitted, curl, sway }) {
+        const W = RECEIPT_WIDTH;
+        const H = paper.height;
+        const arc = d => d + curl * 26 * (1 - Math.exp(-d / 34));
+        const widthAt = d => W * (1 + curl * (
+          0.085 * Math.exp(-d / 36) - 0.03 * Math.exp(-(((d - 95) / 50) ** 2)) + 0.02 * (d / H) ** 2
+        ));
+        const centerAt = d => viewW / 2 + sway * (d / H) ** 2;
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, viewW * dpr, viewH * dpr);
+
+        const slices = [];
+        const start = Math.round(top * dpr);
+        for (let py = start; py < viewH * dpr;) {
+          const d = (py - start) / dpr;
+          const step = d < 170 ? 2 : 6;
+          const from = arc(d);
+          if (from >= emitted) break;
+          const to = Math.min(arc(d + step / dpr), emitted);
+          slices.push({ py, step, d, from: H - emitted + from, size: to - from });
+          py += step;
+        }
+        if (slices.length === 0) return;
+        const depth = slices[slices.length - 1].d;
+
+        const outline = end => {
+          ctx.beginPath();
+          for (let d = 0; d <= end; d += 4) ctx.lineTo(centerAt(d) - widthAt(d) / 2, top + d);
+          ctx.lineTo(centerAt(end) - widthAt(end) / 2, top + end);
+          ctx.lineTo(centerAt(end) + widthAt(end) / 2, top + end);
+          for (let d = end; d >= 0; d -= 4) ctx.lineTo(centerAt(d) + widthAt(d) / 2, top + d);
+          ctx.closePath();
+        };
+
+        // Yuvanın üstüne taşmasın
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, start, viewW * dpr, viewH * dpr);
+        ctx.clip();
+        if (depth > 8) {
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+          ctx.shadowBlur = 32 * dpr;
+          ctx.shadowOffsetY = 10 * dpr;
+          ctx.fillStyle = '#fdfbf6';
+          outline(depth - 7);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const { py, step, d, from, size } of slices) {
+          const w = widthAt(d);
+          ctx.drawImage(
+            paper.canvas,
+            0, from * RECEIPT_SCALE, W * RECEIPT_SCALE, Math.max(size * RECEIPT_SCALE, 0.5),
+            (centerAt(d) - w / 2) * dpr, py, w * dpr, step
+          );
+        }
+
+        // Kıvrımın ışık ve gölgesi
+        if (curl > 0.01 && depth > 8) {
+          ctx.scale(dpr, dpr);
+          const light = ctx.createLinearGradient(0, top, 0, top + 130);
+          light.addColorStop(0, `rgba(40, 34, 24, ${0.42 * curl})`);
+          light.addColorStop(0.12, `rgba(40, 34, 24, ${0.13 * curl})`);
+          light.addColorStop(0.28, `rgba(40, 34, 24, 0)`);
+          light.addColorStop(0.55, `rgba(40, 34, 24, ${0.1 * curl})`);
+          light.addColorStop(1, 'rgba(40, 34, 24, 0)');
+          ctx.fillStyle = light;
+          outline(Math.min(depth - 7, 130));
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function finishReceipt() {
+        if (!receiptRun) return;
+        cancelAnimationFrame(receiptRun.frame);
+        receiptRun = null;
+        elReceipt.classList.remove('printing');
+        const ctx = elReceiptStage.getContext('2d');
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, elReceiptStage.width, elReceiptStage.height);
+        elReceiptSlot.animate(
+          [{ transform: getComputedStyle(elReceiptSlot).transform }, { transform: 'translateY(-60px) scaleX(0.4)' }],
+          { duration: 260, easing: 'ease-in', fill: 'forwards' }
+        );
+        document.getElementById('receipt-actions').animate(
+          [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 260, easing: 'ease-out' }
+        );
+        document.getElementById('btn-receipt-save').focus({ preventScroll: true });
+      }
+
+      function playReceipt(paper) {
+        const viewW = elReceipt.clientWidth;
+        const viewH = elReceipt.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        elReceiptStage.width = Math.round(viewW * dpr);
+        elReceiptStage.height = Math.round(viewH * dpr);
+        const ctx = elReceiptStage.getContext('2d');
+        const slot = elReceiptSlot.getBoundingClientRect();
+        const slotY = slot.top + slot.height * 0.6;
+        const finalTop = paper.canvas.getBoundingClientRect().top;
+
+        const FEED_AT = 300;
+        const FEED = Math.min(2400, 1100 + paper.height * 1.1);
+        const DROP_AT = FEED_AT + FEED + 140;
+        const DROP = 900;
+        const run = { frame: 0 };
+        receiptRun = run;
+
+        elReceiptSlot.getAnimations().forEach(a => a.cancel());
+        elReceiptSlot.animate(
+          [{ transform: 'translateY(-60px) scaleX(0.4)' }, { transform: 'none' }],
+          { duration: 380, easing: 'cubic-bezier(0.22, 1.2, 0.36, 1)', fill: 'both' }
+        );
+
+        let startTime = null;
+        const tick = now => {
+          if (receiptRun !== run) return;
+          if (startTime === null) startTime = now;
+          const t = now - startTime;
+          if (t >= DROP_AT + DROP) {
+            finishReceipt();
+            return;
+          }
+          if (t >= FEED_AT) {
+            const feed = Math.min(1, (t - FEED_AT) / FEED);
+            const drop = Math.max(0, (t - DROP_AT) / 1000);
+            const settle = Math.exp(-7.5 * drop) * (Math.cos(9 * drop) + 0.83 * Math.sin(9 * drop));
+            paintReceipt(ctx, dpr, viewW, viewH, paper, {
+              top: finalTop + (slotY - finalTop) * settle,
+              emitted: paper.height * (0.5 - Math.cos(Math.PI * feed) / 2),
+              curl: Math.exp(-6 * drop),
+              sway: 5 * Math.sin(t / 420) * Math.sin(Math.PI * Math.min(1, feed * 0.9 + 0.1)) * Math.exp(-5 * drop)
+            });
+          }
+          run.frame = requestAnimationFrame(tick);
+        };
+        run.frame = requestAnimationFrame(tick);
+      }
+
+      async function openReceipt() {
+        if (elReceipt.open) return;
+        const data = getReceiptData(viewYear, viewMonth);
+        if (data.rows.length === 0) {
+          showToast(`${MONTHS_TR[viewMonth]} ayında faturaya yazılacak abonelik yok`);
+          return;
+        }
+        const button = document.getElementById('btn-receipt');
+        button.disabled = true;
+        const paper = await drawReceipt(data);
+        button.disabled = false;
+
+        paper.canvas.setAttribute('role', 'img');
+        paper.canvas.setAttribute('aria-label', [
+          `${data.title} aylık faturası`,
+          ...data.rows.map(row => `${row.name}, ${row.detail}, ${row.amount}`),
+          `Toplam ${data.total.main} ${data.total.extra}`,
+          `Gelecek ay ${data.next}`
+        ].join('. '));
+        elReceiptScroll.replaceChildren(paper.canvas);
+        elReceiptSlot.style.setProperty('--slot-width', `${RECEIPT_WIDTH + 44}px`);
+
+        receiptFile = null;
+        paper.canvas.toBlob(blob => {
+          if (blob) receiptFile = new File([blob], `turnly-fatura-${data.code}.png`, { type: 'image/png' });
+        }, 'image/png');
+
+        elReceipt.classList.add('printing');
+        elReceipt.showModal();
+        elReceiptScroll.scrollTop = 0;
+        elReceipt.getAnimations().forEach(a => a.cancel());
+        document.getElementById('receipt-dim').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          receiptRun = { frame: 0 };
+          finishReceipt();
+        } else {
+          playReceipt(paper);
+        }
+      }
+
+      function closeReceipt() {
+        const fade = elReceipt.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+        fade.onfinish = () => {
+          elReceipt.close();
+          fade.cancel();
+        };
+      }
+
+      elReceipt.addEventListener('close', () => {
+        if (receiptRun) cancelAnimationFrame(receiptRun.frame);
+        receiptRun = null;
+        elReceipt.classList.remove('printing');
+        elReceiptScroll.replaceChildren();
+        // Tam ekran tuvalin belleğini bırak
+        elReceiptStage.width = elReceiptStage.height = 0;
+      });
+
+      // Yazdırırken dokunmak animasyonu atlar; bittikten sonra fişin dışına dokunmak kapatır
+      elReceipt.addEventListener('click', e => {
+        if (receiptRun) finishReceipt();
+        else if (e.target === elReceiptScroll) closeReceipt();
+      });
+
+      document.getElementById('btn-receipt').addEventListener('click', openReceipt);
+      document.getElementById('btn-receipt-close').addEventListener('click', closeReceipt);
+
+      // Telefonda paylaşım menüsü ("Görüntüyü Kaydet"), bilgisayarda doğrudan indirme
+      document.getElementById('btn-receipt-save').addEventListener('click', async () => {
+        if (!receiptFile) return;
+        const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        if (touch && navigator.canShare && navigator.canShare({ files: [receiptFile] })) {
+          try {
+            await navigator.share({ files: [receiptFile] });
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+          }
+        }
+        const url = URL.createObjectURL(receiptFile);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = receiptFile.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
       // Info / Summary & Settings Modal
