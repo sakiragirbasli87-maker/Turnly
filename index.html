@@ -1246,6 +1246,25 @@
       text-overflow: ellipsis;
     }
 
+    .sub-row-price small {
+      display: block;
+      margin-top: 2px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    .rate-note {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .rate-note:empty {
+      display: none;
+    }
+
     .sub-row-price {
       font-size: 14.5px;
       font-weight: 600;
@@ -2153,6 +2172,7 @@
           <option value="USD">$ — ABD Doları (USD)</option>
           <option value="EUR">€ — Euro (EUR)</option>
         </select>
+        <p class="rate-note" id="rate-note"></p>
       </div>
 
       <div class="pwa-box">
@@ -2723,9 +2743,116 @@
         }
       }
 
-      // Farklı para birimleri kur bilinmeden toplanamaz; her biri ayrı tutulur
+      // Döviz kurları: 1 USD karşılığı. Yalnızca dövizli abonelik varsa indirilir;
+      // son kur saklanır, çevrimdışıyken o kullanılır.
+      const RATES_KEY = 'turnly_rates_v1';
+      const RATES_MAX_AGE_MS = 60 * 60 * 1000;
+      const RATES_RETRY_MS = 60 * 1000;
+      const RATE_SOURCES = [
+        {
+          url: 'https://api.frankfurter.dev/v2/rates?base=USD&quotes=TRY,EUR',
+          read: data => {
+            const quote = code => data.find(item => item.quote === code);
+            return { date: quote('TRY').date, TRY: quote('TRY').rate, EUR: quote('EUR').rate };
+          }
+        },
+        {
+          url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json',
+          read: data => ({ date: data.date, TRY: data.usd.try, EUR: data.usd.eur })
+        }
+      ];
+      let rates = loadRates();
+      let ratesTriedAt = 0;
+
+      function validRates(r) {
+        return Boolean(r) && r.TRY > 0 && r.EUR > 0 && Number.isFinite(r.TRY) && Number.isFinite(r.EUR) &&
+          /^\d{4}-\d{2}-\d{2}$/.test(r.date);
+      }
+
+      function loadRates() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(RATES_KEY));
+          return validRates(saved) ? { ...saved, USD: 1 } : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      async function fetchRates() {
+        for (const source of RATE_SOURCES) {
+          const abort = new AbortController();
+          const timer = setTimeout(() => abort.abort(), 8000);
+          try {
+            const response = await fetch(source.url, {
+              signal: abort.signal, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache'
+            });
+            if (!response.ok) continue;
+            const fresh = source.read(await response.json());
+            if (validRates(fresh)) return { ...fresh, USD: 1, fetchedAt: Date.now() };
+          } catch (err) {
+            // sıradaki kaynağı dene
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+        return null;
+      }
+
+      async function refreshRates() {
+        const now = Date.now();
+        if (!state.subs.some(sub => sub.currency !== state.currency)) return;
+        if (rates && now - rates.fetchedAt < RATES_MAX_AGE_MS) return;
+        if (now - ratesTriedAt < RATES_RETRY_MS) return;
+        ratesTriedAt = now;
+        const fresh = await fetchRates();
+        if (!fresh) return;
+        rates = fresh;
+        try {
+          localStorage.setItem(RATES_KEY, JSON.stringify(rates));
+        } catch (err) {
+          // ignore storage errors
+        }
+        renderHero();
+        renderList();
+        if (document.getElementById('modal-prices').classList.contains('open')) renderPrices();
+        if (document.getElementById('modal-info').classList.contains('open')) renderInfoStats();
+      }
+
+      // Tutarı varsayılan para birimine çevirir; kur yoksa olduğu gibi bırakır
+      function toLocal(amount, code) {
+        const price = Number(amount) || 0;
+        if (code === state.currency || !rates) return { price, currency: code };
+        return { price: price / rates[code] * rates[state.currency], currency: state.currency };
+      }
+
+      // Çevrilen tutarın aslı ("$20.00"); çevrilmediyse boş
+      function originalPrice(sub) {
+        return toLocal(sub.price, sub.currency).currency === sub.currency ? '' : formatMoney(Number(sub.price) || 0, sub.currency);
+      }
+
+      function localPrice(sub) {
+        const { price, currency } = toLocal(sub.price, sub.currency);
+        return formatMoney(price, currency);
+      }
+
+      function priceHtml(sub) {
+        const original = originalPrice(sub);
+        return `<div class="sub-row-price">${localPrice(sub)}${original ? `<small>${original}</small>` : ''}</div>`;
+      }
+
+      function rateText() {
+        if (!rates) return '';
+        const [y, m, d] = rates.date.split('-').map(Number);
+        const parts = Object.keys(CURRENCIES).filter(code => code !== state.currency &&
+          state.subs.some(sub => sub.currency === code))
+          .map(code => `${formatMoney(1, code)} = ${formatMoney(toLocal(1, code).price)}`);
+        return parts.length > 0 ? `${parts.join(' · ')} (${d} ${MONTHS_TR[m - 1]} ${y} kuru)` : '';
+      }
+
+      // Kur bilinmiyorsa farklı para birimleri toplanmaz, ayrı tutulur
       function addTo(totals, code, amount) {
-        totals[code] = (totals[code] || 0) + (Number(amount) || 0);
+        const { price, currency } = toLocal(amount, code);
+        totals[currency] = (totals[currency] || 0) + price;
       }
 
       // Varsayılan para birimi (tutarı varsa) önde; diğerleri ek olarak döner
@@ -2738,13 +2865,15 @@
         };
       }
 
-      function comparePrice(a, b, dir) {
+      function comparePrice(x, y, dir) {
+        const a = toLocal(x.price, x.currency);
+        const b = toLocal(y.price, y.currency);
         if (a.currency !== b.currency) {
           if (a.currency === state.currency) return -1;
           if (b.currency === state.currency) return 1;
           return a.currency.localeCompare(b.currency);
         }
-        return (Number(a.price) - Number(b.price)) * dir;
+        return (a.price - b.price) * dir;
       }
 
       function periodKey(y, m) {
@@ -2966,7 +3095,7 @@
                 </div>
                 <div class="sub-row-date">${formatRelativeDate(date)}</div>
               </div>
-              <div class="sub-row-price">${formatMoney(Number(sub.price) || 0, sub.currency)}</div>
+              ${priceHtml(sub)}
             </button>`;
         }).join('');
       }
@@ -2976,7 +3105,16 @@
         renderCalendarContent(viewYear, viewMonth);
         renderList();
         elSortSelect.value = state.sortBy;
+        refreshRates();
       }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshRates();
+      });
+      window.addEventListener('online', () => {
+        ratesTriedAt = 0;
+        refreshRates();
+      });
 
       function animateMonthChange(delta) {
         if (isFlipping) return;
@@ -3477,7 +3615,7 @@
                 <div class="sub-row-name">${escapeHtml(item.sub.name)}</div>
                 <div class="sub-row-date">${escapeHtml(item.sub.category || 'Diğer')}</div>
               </div>
-              <div class="sub-row-price">${formatMoney(item.sub.price, item.sub.currency)}</div>
+              ${priceHtml(item.sub)}
             </button>
           `).join('');
           openModal('modal-day');
@@ -3640,8 +3778,7 @@
       function getServiceItems() {
         return state.subs.map(sub => ({
           label: sub.name,
-          price: monthlyPrice(sub),
-          currency: sub.currency,
+          ...toLocal(monthlyPrice(sub), sub.currency),
           icon: renderBrandIcon(sub),
           foot: categoryIcon(sub.category, 16),
           onClick: () => openFormModal(sub)
@@ -3652,12 +3789,13 @@
         const groups = new Map();
         for (const sub of state.subs) {
           const label = sub.category || 'Diğer';
-          const key = JSON.stringify([label, sub.currency]);
+          const { price, currency } = toLocal(monthlyPrice(sub), sub.currency);
+          const key = JSON.stringify([label, currency]);
           if (!groups.has(key)) {
-            groups.set(key, { label, price: 0, currency: sub.currency, icon: categoryIcon(label, 22), foot: 0 });
+            groups.set(key, { label, price: 0, currency, icon: categoryIcon(label, 22), foot: 0 });
           }
           const group = groups.get(key);
-          group.price += monthlyPrice(sub);
+          group.price += price;
           group.foot += 1;
         }
         return [...groups.values()];
@@ -3728,7 +3866,9 @@
           notes.push('Yıllık ücretler 12 aya bölünerek gösterilir.');
         }
         if (new Set(priceItems.map(item => item.currency)).size > 1) {
-          notes.push('Farklı para birimleri kendi içinde karşılaştırılır.');
+          notes.push('Kur alınamadı; farklı para birimleri kendi içinde karşılaştırılır.');
+        } else if (rateText()) {
+          notes.push(`${rateText()}.`);
         }
         document.getElementById('price-note').textContent = notes.join(' ');
 
@@ -3826,8 +3966,8 @@
           printed: `Yazdırma: ${now.getDate()} ${MONTHS_TR[now.getMonth()]} ${now.getFullYear()}, ${clock}`,
           rows: items.map(({ sub, date, paid }) => ({
             name: sub.name,
-            detail: `${date.getDate()} ${MONTHS_SHORT_TR[m]} · ${sub.cycle === 'yearly' ? 'Her yıl' : 'Her ay'}${paid ? ' · Ödendi' : ''}`,
-            amount: formatMoney(Number(sub.price) || 0, sub.currency),
+            detail: `${date.getDate()} ${MONTHS_SHORT_TR[m]} · ${sub.cycle === 'yearly' ? 'Her yıl' : 'Her ay'}${paid ? ' · Ödendi' : ''}${originalPrice(sub) ? ` · ${originalPrice(sub)}` : ''}`,
+            amount: localPrice(sub),
             svg: renderBrandIcon(sub)
           })),
           total: monthTotals(y, m),
@@ -4275,11 +4415,11 @@
         const yearly = {};
         const catTotals = new Map();
         for (const sub of state.subs) {
-          const mPrice = monthlyPrice(sub);
+          const { price: mPrice, currency } = toLocal(monthlyPrice(sub), sub.currency);
           const cat = sub.category || 'Diğer';
-          const key = JSON.stringify([cat, sub.currency]);
-          addTo(monthly, sub.currency, mPrice);
-          addTo(yearly, sub.currency, mPrice * 12);
+          const key = JSON.stringify([cat, currency]);
+          addTo(monthly, currency, mPrice);
+          addTo(yearly, currency, mPrice * 12);
           catTotals.set(key, (catTotals.get(key) || 0) + mPrice);
         }
 
@@ -4295,6 +4435,7 @@
           }
         }
         document.getElementById('setting-currency').value = state.currency;
+        document.getElementById('rate-note').textContent = rateText();
 
         const barList = document.getElementById('cat-bar-list');
         // Yüzdeler kendi para birimi içindeki paydır
