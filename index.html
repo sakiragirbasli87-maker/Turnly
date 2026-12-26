@@ -60,6 +60,7 @@
       --text-primary: #111113;
       --text-secondary: #8e8e93;
       --text-label: #71717a;
+      --card-ring: #ffffff;
       --text-muted: #d4d4d8;
       --text-year: #a1a1aa;
       --border-soft: #ececef;
@@ -106,6 +107,7 @@
       --text-primary: #f2f3f7;
       --text-secondary: #a6adb8;
       --text-label: #a6adb8;
+      --card-ring: #465066;
       --text-muted: #515866;
       --text-year: #7f8693;
       --border-soft: #293241;
@@ -864,6 +866,32 @@
       box-shadow: 0 0 0 2px var(--today-bg), var(--shadow-icon);
     }
 
+    /* Aynı gün birden fazla abonelik: üst üste binen, hafif eğik kartlar.
+       En öndeki kart en son çizilir. */
+    .cal-icon-wrap.stack .brand-svg-box {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      box-shadow: 0 0 0 1.5px var(--card-ring), var(--shadow-icon);
+    }
+
+    .cal-icon-wrap.stack .brand-svg-box:nth-child(1) {
+      left: -4px;
+      top: -1px;
+      transform: rotate(-9deg);
+    }
+
+    .cal-icon-wrap.stack .brand-svg-box:nth-child(2) {
+      left: 9px;
+      top: 6px;
+      transform: rotate(5deg);
+    }
+
+    .cal-cell.today .cal-icon-wrap.stack .brand-svg-box:nth-child(1) {
+      box-shadow: 0 0 0 1.5px var(--card-ring), var(--shadow-icon);
+    }
+
     .cal-day-badge {
       position: absolute;
       bottom: -2px;
@@ -903,7 +931,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 0 1.5px #ffffff;
+      box-shadow: 0 0 0 1.5px var(--bg-card);
     }
 
     /* Upcoming Section */
@@ -2979,16 +3007,17 @@
             m === today.getMonth() &&
             cellDay === today.getDate();
 
-          const subsHere = !outside ? (byDay[cellDay] || []) : [];
+          // Ödenmemiş olan önde dursun
+          const subsHere = !outside ? (byDay[cellDay] || []).sort((a, b) => a.paid - b.paid) : [];
 
           if (subsHere.length > 0) {
-            const primary = subsHere[0];
-            const extraCount = subsHere.length - 1;
+            const cards = subsHere.slice(0, 2);
+            const extraCount = subsHere.length - cards.length;
             const allPaid = subsHere.every(x => x.paid);
             html += `
               <button class="cal-cell ${isToday ? 'today' : ''}" data-day="${cellDay}" aria-label="${cellDay} ${MONTHS_TR[m]}: ${subsHere.map(x => escapeHtml(x.sub.name)).join(', ')}">
-                <div class="cal-icon-wrap ${allPaid ? 'paid' : ''}">
-                  <div class="brand-svg-box">${renderBrandIcon(primary.sub)}</div>
+                <div class="cal-icon-wrap ${allPaid ? 'paid' : ''} ${cards.length > 1 ? 'stack' : ''}">
+                  ${cards.map(x => `<div class="brand-svg-box">${renderBrandIcon(x.sub)}</div>`).reverse().join('')}
                   <span class="cal-day-badge">${cellDay}</span>
                   ${extraCount > 0 ? `<span class="cal-multi-dot">+${extraCount}</span>` : ''}
                 </div>
