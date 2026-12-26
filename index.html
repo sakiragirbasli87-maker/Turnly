@@ -248,14 +248,14 @@
     /* Hero Metric */
     .hero-metric {
       text-align: center;
-      margin-top: 6px;
-      margin-bottom: 34px;
+      /* Logo satırı ile takvim telleri arasında ortalı */
+      padding: 31px 0 43px;
       position: relative;
       z-index: 2;
     }
 
     .hero-amount {
-      font-size: 52px;
+      font-size: 46px;
       font-weight: 800;
       letter-spacing: -0.04em;
       line-height: 1.05;
@@ -277,11 +277,14 @@
       letter-spacing: -0.01em;
     }
 
+    /* Akışın dışında: görünmezken de tutarın ortalamasını bozmaz */
     .hero-actions {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 9px;
       display: flex;
       justify-content: center;
-      gap: 8px;
-      margin-top: 10px;
     }
 
     .hero-pill {
