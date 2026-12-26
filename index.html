@@ -63,6 +63,7 @@
       --text-secondary: #8e8e93;
       --text-label: #71717a;
       --card-ring: #ffffff;
+      --accent-text: #1d4ed8;
       --text-muted: #d4d4d8;
       --text-year: #a1a1aa;
       --border-soft: #ececef;
@@ -108,6 +109,7 @@
       --text-secondary: #a6adb8;
       --text-label: #a6adb8;
       --card-ring: #465066;
+      --accent-text: #7cb0ff;
       --text-muted: #515866;
       --text-year: #7f8693;
       --border-soft: #293241;
@@ -236,7 +238,7 @@
     /* Hero Metric */
     .hero-metric {
       text-align: center;
-      padding: 40px 0 52px;
+      padding: 42px 0 42px;
       position: relative;
       z-index: 2;
     }
@@ -263,7 +265,7 @@
     }
 
     .hero-subtitle {
-      margin-top: 6px;
+      margin-top: 8px;
       font-size: 14px;
       font-weight: 500;
       color: var(--text-secondary);
@@ -275,7 +277,7 @@
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 14px;
+      bottom: 6px;
       display: flex;
       justify-content: center;
     }
@@ -301,43 +303,6 @@
 
     .hero-pill:not(.visible) {
       display: none;
-    }
-
-    /* Sıradaki ödeme */
-    .next-pill {
-      gap: 7px;
-      max-width: 100%;
-      padding: 0 13px 0 5px;
-      color: var(--text-primary);
-      font-size: 12.5px;
-    }
-
-    /* Seçilen hatırlatma süresi geldi */
-    .next-pill.due {
-      box-shadow: inset 0 0 0 1.5px #3b82f6;
-    }
-
-    .next-pill-icon {
-      flex: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    .next-pill-icon svg {
-      display: block;
-    }
-
-    .next-pill-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .next-pill-when {
-      flex: none;
-      margin-left: -7px;
     }
 
     /* Ücret sıralama ekranı */
@@ -1319,6 +1284,16 @@
       display: block;
     }
 
+    .due-in {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Seçilen hatırlatma süresi geldi */
+    .due-in.now {
+      color: var(--accent-text);
+    }
+
     .overdue {
       color: var(--btn-danger-fg);
       font-weight: 600;
@@ -2139,7 +2114,6 @@
         <button type="button" class="hero-pill" id="btn-jump-today">
           <span>Bu aya dön</span>
         </button>
-        <button type="button" class="hero-pill next-pill" id="btn-next-payment"></button>
       </div>
     </section>
 
@@ -2313,7 +2287,7 @@
             <option value="7">1 hafta önce</option>
             <option value="0">Kapalı</option>
           </select>
-          <p class="rate-note">Yaklaşan ödeme, uygulamayı açtığında ana ekranın üstünde görünür. Telefona bildirim gönderilmez, bildirim için ödemeyi takvimine ekle.</p>
+          <p class="rate-note">Süre gelince ödeme ana ekrandaki listede mavi yazıyla öne çıkar. Telefona bildirim gönderilmez, bildirim için ödemeyi takvimine ekle.</p>
           <div id="calendar-export" hidden>
             <button type="button" class="btn-secondary calendar-toggle" id="btn-calendar" aria-expanded="false" aria-controls="calendar-options">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3016,7 +2990,6 @@
       const elCalTitle = document.getElementById('cal-month-title');
       const elCalGrid = document.getElementById('cal-grid');
       const stage = document.getElementById('calendar-stage');
-      const elNextPayment = document.getElementById('btn-next-payment');
       const elListTitle = document.getElementById('list-title');
       const elSubList = document.getElementById('sub-list');
       const elSortSelect = document.getElementById('sort-select');
@@ -3394,39 +3367,33 @@
         elHeroAmount.classList.toggle('long', main.length > 10);
         elHeroSubtitle.textContent = extra ? `${extra} · ${label}` : label;
         elJumpToday.classList.toggle('visible', !isCurrentMonth);
-        renderNextPayment(isCurrentMonth);
       }
 
-      // Hatırlatması açık, ödenmemiş en yakın ödeme (bu ay veya gelecek ay)
-      function renderNextPayment(isCurrentMonth) {
+      function daysUntil(date) {
+        return Math.round((date.getTime() - today.getTime()) / 86400000);
+      }
+
+      function dueText(days) {
+        return days === 0 ? 'Bugün' : days === 1 ? 'Yarın' : `${days} gün sonra`;
+      }
+
+      function dueHtml(sub, date) {
+        const days = daysUntil(date);
+        const now = days <= Number(sub.reminder ?? 1) && Number(sub.reminder ?? 1) > 0;
+        return `<span class="due-in ${now ? 'now' : ''}">${dueText(days)}</span> · ${date.getDate()} ${MONTHS_SHORT_TR[date.getMonth()]}`;
+      }
+
+      // Gelecek ayın ödemeleri bu ayın listesinde yoktur: hatırlatma süresi gelenleri,
+      // bu ay ödeme kalmadıysa da ilk ödemeyi not olarak yazar
+      function nextMonthNote(hasUpcoming) {
         const next = new Date(today.getFullYear(), today.getMonth() + 1, 1);
-        const items = [
-          ...getMonthSubs(today.getFullYear(), today.getMonth()),
-          ...getMonthSubs(next.getFullYear(), next.getMonth())
-        ]
-          .map(item => ({
-            sub: item.sub,
-            paid: item.paid,
-            time: item.date.getTime(),
-            days: Math.round((item.date.getTime() - today.getTime()) / 86400000),
-            reminder: Number(item.sub.reminder ?? 1)
-          }))
-          .filter(item => !item.paid && item.days >= 0 && item.reminder > 0)
-          .sort((a, b) => a.days - b.days);
-
-        elNextPayment.classList.toggle('visible', isCurrentMonth && items.length > 0);
-        if (items.length === 0) return;
-
-        const first = items[0];
-        const others = items.filter(item => item !== first && (item.days === first.days || item.days <= item.reminder)).length;
-        const when = first.days === 0 ? 'bugün' : first.days === 1 ? 'yarın' : `${first.days} gün sonra`;
-        elNextPayment.classList.toggle('due', items.some(item => item.days <= item.reminder));
-        elNextPayment.dataset.nextId = first.sub.id;
-        elNextPayment.dataset.nextTime = first.time;
-        elNextPayment.innerHTML = `
-          <span class="next-pill-icon">${renderBrandIcon(first.sub)}</span>
-          <span class="next-pill-name">${escapeHtml(first.sub.name)}</span>
-          <span class="next-pill-when">, ${when}${others > 0 ? ` (+${others})` : ''}</span>`;
+        const items = getMonthSubs(next.getFullYear(), next.getMonth())
+          .filter(item => !item.paid)
+          .sort((a, b) => a.date.getTime() - b.date.getTime());
+        const due = items.filter(({ sub, date }) => daysUntil(date) <= Number(sub.reminder ?? 1));
+        const shown = due.length > 0 ? due : hasUpcoming ? [] : items.slice(0, 1);
+        return shown.map(({ sub, date }) =>
+          `<p class="list-note">Gelecek ay: ${escapeHtml(sub.name)}, ${dueHtml(sub, date)}</p>`).join('');
       }
 
       function renderList() {
@@ -3475,12 +3442,14 @@
         }
         elSubList.innerHTML =
           (upcoming.map(subRowHtml).join('') || '<p class="list-note">Bu ay yaklaşan ödeme yok.</p>') +
+          nextMonthNote(upcoming.some(item => !item.paid)) +
           (past.length > 0 ? `<h2 class="upcoming-title list-section-title">Geçenler</h2>${past.map(subRowHtml).join('')}` : '');
       }
 
       function subRowHtml({ sub, date, paid }) {
         const id = escapeHtml(sub.id);
         const overdue = !paid && date.getTime() < today.getTime();
+        const soon = !paid && !overdue && date.getFullYear() === today.getFullYear() && date.getMonth() === today.getMonth();
         return `
           <div class="sub-line">
             <button class="sub-row ${paid ? 'is-paid' : ''}" data-sub-id="${id}">
@@ -3490,7 +3459,7 @@
                   <span>${escapeHtml(sub.name)}</span>
                   ${sub.cycle === 'yearly' ? '<span class="cycle-pill">Yıllık</span>' : ''}
                 </div>
-                <div class="sub-row-date">${overdue ? `<span class="overdue">Ödenmedi</span> · ${date.getDate()} ${MONTHS_SHORT_TR[date.getMonth()]}` : formatRelativeDate(date)}</div>
+                <div class="sub-row-date">${overdue ? `<span class="overdue">Ödenmedi</span> · ${date.getDate()} ${MONTHS_SHORT_TR[date.getMonth()]}` : soon ? dueHtml(sub, date) : formatRelativeDate(date)}</div>
               </div>
               ${priceHtml(sub)}
             </button>
@@ -4282,11 +4251,6 @@
         const sub = state.subs.find(s => s.id === row.dataset.subId);
         const date = sub && getSubDateInMonth(sub, viewYear, viewMonth);
         if (date) openSubMenu(sub, date, e);
-      });
-
-      elNextPayment.addEventListener('click', e => {
-        const sub = state.subs.find(s => s.id === elNextPayment.dataset.nextId);
-        if (sub) openSubMenu(sub, new Date(Number(elNextPayment.dataset.nextTime)), e);
       });
 
       // Sort handler
