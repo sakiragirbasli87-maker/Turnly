@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Turnly — Abonelik Takipçisi</title>
   <meta name="description" content="Abonelik yenileme sürelerini spiral takvim arayüzüyle takip edin.">
-  <meta name="theme-color" id="meta-theme-color" content="#f5f5f7">
+  <!-- Durum çubuğu telefonun karanlık/aydınlık ayarını izler, uygulama içi temayı değil -->
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c1421">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Turnly">
@@ -4620,16 +4622,12 @@
 
       // Theme management (Sistem / Açık / Karanlık)
       const mediaDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-      const metaThemeColor = document.getElementById('meta-theme-color');
 
       function applyTheme(themePref) {
         const resolved = themePref === 'system'
           ? (mediaDark && mediaDark.matches ? 'dark' : 'light')
           : themePref;
         document.documentElement.setAttribute('data-theme', resolved);
-        if (metaThemeColor) {
-          metaThemeColor.setAttribute('content', resolved === 'dark' ? '#0c1421' : '#f5f5f7');
-        }
         const iconMoon = document.getElementById('theme-icon-moon');
         const iconSun = document.getElementById('theme-icon-sun');
         if (iconMoon && iconSun) {
