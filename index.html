@@ -26,6 +26,7 @@
       --bg-sheet: #ffffff;
       --bg-input: #fafafa;
       --bg-stat: #f5f5f7;
+      --price-col-end: #e6e6eb;
       --bg-hover: #f4f4f7;
       --bg-nav-btn: #f3f3f6;
       --bg-nav-btn-hover: #e7e7ec;
@@ -66,6 +67,7 @@
       --bg-sheet: #1c1c1f;
       --bg-input: #27272a;
       --bg-stat: #27272a;
+      --price-col-end: #36363b;
       --bg-hover: #27272a;
       --bg-nav-btn: #27272a;
       --bg-nav-btn-hover: #3f3f46;
@@ -168,9 +170,11 @@
     }
 
     .topbar-title {
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
+      margin: 0;
+      font-size: 32px;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.03em;
       color: var(--text-primary);
       user-select: none;
     }
@@ -239,12 +243,18 @@
       letter-spacing: -0.01em;
     }
 
-    .hero-today-pill {
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .hero-pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      margin-top: 10px;
-      padding: 4px 10px;
+      gap: 5px;
+      padding: 6px 12px;
       border-radius: 999px;
       background: var(--surface-pill);
       color: var(--text-secondary);
@@ -252,16 +262,196 @@
       font-weight: 600;
       border: none;
       cursor: pointer;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-4px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      font-family: var(--font-sans);
     }
 
-    .hero-today-pill.visible {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(0);
+    #btn-jump-today:not(.visible) {
+      display: none;
+    }
+
+    /* Ücret sıralama ekranı */
+    @property --fade-start {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    @property --fade-end {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    .price-total {
+      text-align: center;
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+    }
+
+    .price-caption {
+      text-wrap: balance;
+      margin: 6px 0 0;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .price-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: 16px 0 10px;
+    }
+
+    .price-cols {
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      height: 288px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: 28px;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    /* Yalnızca kaydırılacak sütun kalan kenar solar */
+    @supports (animation-timeline: scroll(self inline)) {
+      .price-cols {
+        --fade-size: 28px;
+        scrollbar-width: none;
+        mask:
+          linear-gradient(black, black) no-clip subtract,
+          linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+          linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+        animation: price-fade-start linear both, price-fade-end linear both;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+      }
+    }
+
+    @keyframes price-fade-start {
+      to { --fade-start: var(--fade-size); }
+    }
+
+    @keyframes price-fade-end {
+      from { --fade-end: var(--fade-size); }
+    }
+
+    .price-col {
+      flex: 0 0 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 5px 0 12px;
+      border: none;
+      border-radius: 29px;
+      background: linear-gradient(180deg, var(--bg-stat), var(--price-col-end));
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+    }
+
+    button.price-col {
+      cursor: pointer;
+    }
+
+    .price-col:focus-visible {
+      outline: 2px solid var(--text-primary);
+      outline-offset: -2px;
+    }
+
+    .price-col-icon {
+      flex: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-sheet);
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: var(--shadow-icon);
+    }
+
+    .price-col-amount {
+      flex: none;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+
+    .price-col-name {
+      flex: 1;
+      min-height: 0;
+      margin: 8px 0;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 18px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .price-col-foot {
+      flex: none;
+      height: 16px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 16px;
+      color: var(--text-secondary);
+    }
+
+    .price-note {
+      min-height: 32px;
+      margin: 8px 0 10px;
+      font-size: 11px;
+      line-height: 16px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .price-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--price-col-end);
+    }
+
+    .price-tab {
+      padding: 9px 4px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .price-tab[aria-pressed="true"] {
+      background: var(--bg-sheet);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
     /* Spiral Desk Calendar Container */
@@ -1411,9 +1601,17 @@
     <section class="hero-metric">
       <div class="hero-amount" id="hero-amount">₺0,00</div>
       <div class="hero-subtitle" id="hero-subtitle">Bu ay kalan</div>
-      <button class="hero-today-pill" id="btn-jump-today">
-        <span>Bu aya dön</span>
-      </button>
+      <div class="hero-actions">
+        <button type="button" class="hero-pill" id="btn-prices">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 4v16M12 9v11M19 14v6"/>
+          </svg>
+          <span>Ücretleri sırala</span>
+        </button>
+        <button type="button" class="hero-pill" id="btn-jump-today">
+          <span>Bu aya dön</span>
+        </button>
+      </div>
     </section>
 
     <!-- Spiral-Bound Desk Calendar -->
@@ -1600,6 +1798,43 @@
       </div>
       <div class="day-sheet-list" id="day-sheet-list"></div>
       <button type="button" class="btn-primary" id="btn-add-on-day">Bu güne abonelik ekle</button>
+    </div>
+  </div>
+
+  <!-- Price Comparison Sheet -->
+  <div class="modal-backdrop" id="modal-prices">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="prices-modal-title">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title" id="prices-modal-title">Ücretler</h3>
+        <button class="icon-btn" data-close="modal-prices" aria-label="Kapat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="price-total" id="price-total"></div>
+      <p class="price-caption" id="price-caption"></p>
+      <div class="price-toolbar">
+        <div class="sort-select-wrap">
+          <select id="price-sort" class="sort-select" aria-label="Ücret sıralaması">
+            <option value="desc">Yüksekten düşüğe</option>
+            <option value="asc">Düşükten yükseğe</option>
+            <option value="label">İsme göre</option>
+          </select>
+          <svg class="sort-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </div>
+      </div>
+      <div class="price-cols" id="price-cols"></div>
+      <p class="price-note" id="price-note"></p>
+      <div class="price-tabs" id="price-tabs" role="group" aria-label="Gruplama">
+        <button type="button" class="price-tab" data-price-tab="services" aria-pressed="true">Servisler</button>
+        <button type="button" class="price-tab" data-price-tab="categories" aria-pressed="false">Kategoriler</button>
+        <button type="button" class="price-tab" data-price-tab="months" aria-pressed="false">Aylar</button>
+      </div>
+      <p class="visually-hidden" id="price-status" role="status"></p>
     </div>
   </div>
 
@@ -2214,7 +2449,7 @@
         const main = codes.includes(state.currency) || codes.length === 0 ? state.currency : codes[0];
         return {
           main: formatMoney(totals[main] || 0, main),
-          extra: codes.filter(c => c !== main).map(c => `+ ${formatMoney(totals[c], c)}`).join(' ')
+          extra: codes.filter(c => c !== main).map(c => `+\u00a0${formatMoney(totals[c], c)}`).join(' ')
         };
       }
 
@@ -2971,13 +3206,199 @@
         if (e.key === 'ArrowLeft') animateMonthChange(-1);
       });
 
+      // Ücret sıralama ekranı
+      const CATEGORY_ICONS = {
+        'Eğlence': '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',
+        'Üretkenlik': '<path d="M4 7l2 2 3-4M4 17l2 2 3-4M13 7h7M13 17h7"/>',
+        'Bulut': '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7z"/>',
+        'Tasarım': '<path d="M4 20l4-1L19 8l-3-3L5 16z"/>',
+        'Yapay Zeka': '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>',
+        'Diğer': '<path d="M5 12h.01M12 12h.01M19 12h.01"/>'
+      };
+      const PRICE_COL_MIN = 196;
+      const PRICE_COL_MAX = 280;
+      const elPriceCols = document.getElementById('price-cols');
+      const elPriceSort = document.getElementById('price-sort');
+      const priceSorts = { services: 'desc', categories: 'desc', months: 'label' };
+      let priceTab = 'services';
+      let priceItems = [];
+
+      function categoryIcon(category, size) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CATEGORY_ICONS[category] || CATEGORY_ICONS['Diğer']}</svg>`;
+      }
+
+      function monthlyPrice(sub) {
+        return (Number(sub.price) || 0) / (sub.cycle === 'yearly' ? 12 : 1);
+      }
+
+      function getServiceItems() {
+        return state.subs.map(sub => ({
+          label: sub.name,
+          price: monthlyPrice(sub),
+          currency: sub.currency,
+          icon: renderBrandIcon(sub),
+          foot: categoryIcon(sub.category, 16),
+          onClick: () => openFormModal(sub)
+        }));
+      }
+
+      function getCategoryItems() {
+        const groups = new Map();
+        for (const sub of state.subs) {
+          const label = sub.category || 'Diğer';
+          const key = JSON.stringify([label, sub.currency]);
+          if (!groups.has(key)) {
+            groups.set(key, { label, price: 0, currency: sub.currency, icon: categoryIcon(label, 22), foot: 0 });
+          }
+          const group = groups.get(key);
+          group.price += monthlyPrice(sub);
+          group.foot += 1;
+        }
+        return [...groups.values()];
+      }
+
+      // Bu aydan başlayarak 12 ay; ortalama değil, o ay yenilenecek gerçek tutarlar
+      function getMonthItems() {
+        const items = [];
+        if (state.subs.length === 0) return items;
+        for (let i = 0; i < 12; i++) {
+          const date = new Date(today.getFullYear(), today.getMonth() + i, 1);
+          const y = date.getFullYear();
+          const m = date.getMonth();
+          const totals = {};
+          for (const { sub } of getMonthSubs(y, m)) addTo(totals, sub.currency, sub.price);
+          const codes = Object.keys(CURRENCIES).filter(c => totals[c] > 0);
+          for (const currency of codes.length > 0 ? codes : [state.currency]) {
+            items.push({
+              label: MONTHS_TR[m],
+              order: i,
+              price: totals[currency] || 0,
+              currency,
+              icon: MONTHS_SHORT_TR[m],
+              foot: y,
+              onClick: () => {
+                viewYear = y;
+                viewMonth = m;
+                renderAll();
+              }
+            });
+          }
+        }
+        return items;
+      }
+
+      function sortPriceItems() {
+        const by = priceSorts[priceTab];
+        priceItems.sort((a, b) => {
+          if (by !== 'label') return comparePrice(a, b, by === 'asc' ? 1 : -1);
+          return priceTab === 'months' ? a.order - b.order : a.label.localeCompare(b.label, 'tr');
+        });
+      }
+
+      function renderPrices() {
+        const totals = {};
+        const yearly = {};
+        for (const sub of state.subs) {
+          addTo(totals, sub.currency, monthlyPrice(sub));
+          addTo(yearly, sub.currency, monthlyPrice(sub) * 12);
+        }
+        const month = splitTotals(totals);
+        const year = splitTotals(yearly);
+        document.getElementById('price-total').textContent = month.main;
+        document.getElementById('price-caption').textContent =
+          `${month.extra ? month.extra + ' · ' : ''}Aylık ortalama, yılda ${year.main}${year.extra ? ' ' + year.extra : ''}`;
+
+        document.querySelectorAll('.price-tab').forEach(tab => {
+          tab.setAttribute('aria-pressed', String(tab.dataset.priceTab === priceTab));
+        });
+        elPriceSort.options[2].textContent = priceTab === 'months' ? 'Tarihe göre' : 'İsme göre';
+        elPriceSort.value = priceSorts[priceTab];
+
+        priceItems = { services: getServiceItems, categories: getCategoryItems, months: getMonthItems }[priceTab]();
+        sortPriceItems();
+
+        const notes = [];
+        if (priceTab !== 'months' && state.subs.some(sub => sub.cycle === 'yearly')) {
+          notes.push('Yıllık ücretler 12 aya bölünerek gösterilir.');
+        }
+        if (new Set(priceItems.map(item => item.currency)).size > 1) {
+          notes.push('Farklı para birimleri kendi içinde karşılaştırılır.');
+        }
+        document.getElementById('price-note').textContent = notes.join(' ');
+
+        elPriceCols.innerHTML = '';
+        if (priceItems.length === 0) {
+          elPriceCols.innerHTML = '<div class="empty-state" style="flex:1; align-self:center;">Henüz kayıtlı abonelik yok.</div>';
+          return;
+        }
+
+        const max = {};
+        for (const { currency, price } of priceItems) max[currency] = Math.max(max[currency] || 0, price);
+        for (const item of priceItems) {
+          const share = max[item.currency] > 0 ? item.price / max[item.currency] : 0;
+          const amount = formatMoney(item.price, item.currency);
+          const col = document.createElement(item.onClick ? 'button' : 'div');
+          col.className = 'price-col';
+          col.style.height = `${Math.round(PRICE_COL_MIN + (PRICE_COL_MAX - PRICE_COL_MIN) * share)}px`;
+          col.title = `${item.label}: ${amount}`;
+          col.innerHTML = `
+            <span class="price-col-icon">${item.icon}</span>
+            <span class="price-col-amount">${amount}</span>
+            <span class="price-col-name">${escapeHtml(item.label)}</span>
+            <span class="price-col-foot">${item.foot}</span>`;
+          if (item.onClick) {
+            col.type = 'button';
+            col.addEventListener('click', () => {
+              closeModal('modal-prices');
+              item.onClick();
+            });
+          }
+          item.el = col;
+          elPriceCols.appendChild(col);
+        }
+        elPriceCols.scrollLeft = 0;
+      }
+
+      document.getElementById('btn-prices').addEventListener('click', () => {
+        renderPrices();
+        openModal('modal-prices');
+      });
+
+      document.getElementById('price-tabs').addEventListener('click', e => {
+        const tab = e.target.closest('[data-price-tab]');
+        if (!tab) return;
+        priceTab = tab.dataset.priceTab;
+        renderPrices();
+      });
+
+      // Sütunlar yeniden oluşturulmaz; yeni yerlerine kayar
+      elPriceSort.addEventListener('change', () => {
+        priceSorts[priceTab] = elPriceSort.value;
+        sortPriceItems();
+        const before = priceItems.map(item => item.el.offsetLeft - elPriceCols.scrollLeft);
+        for (const item of priceItems) elPriceCols.append(item.el);
+        elPriceCols.scrollLeft = 0;
+        const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!still) {
+          const after = priceItems.map(item => item.el.offsetLeft);
+          priceItems.forEach((item, i) => {
+            item.el.animate(
+              [{ transform: `translateX(${before[i] - after[i]}px)` }, { transform: 'none' }],
+              { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+            );
+          });
+        }
+        document.getElementById('price-status').textContent =
+          `Sıralama: ${elPriceSort.selectedOptions[0].textContent}, ${priceItems.length} sütun`;
+      });
+
       // Info / Summary & Settings Modal
       function renderInfoStats() {
         const monthly = {};
         const yearly = {};
         const catTotals = new Map();
         for (const sub of state.subs) {
-          const mPrice = sub.cycle === 'yearly' ? Number(sub.price) / 12 : Number(sub.price);
+          const mPrice = monthlyPrice(sub);
           const cat = sub.category || 'Diğer';
           const key = JSON.stringify([cat, sub.currency]);
           addTo(monthly, sub.currency, mPrice);

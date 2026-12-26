@@ -7,6 +7,7 @@ Spiral takvim arayüzlü, 3D sayfa çevirme animasyonlu, aydınlık/karanlık mo
 - Aydınlık / Karanlık / Sistem tema desteği (varsayılan: Aydınlık mod)
 - Popüler markalar için hazır SVG logolar ve Aralık 2026 güncel plan fiyatları seçicisi (Claude, ChatGPT, Gemini, ElevenLabs, Spotify, Netflix, YouTube Premium, Disney+, HBO Max, TV+, Trendyol Plus, beIN Connect, TOD, Tabii, Google One, iCloud+, Amazon Prime, Notion, Figma, Dropbox)
 - Abonelik başına para birimi (₺, $, €); farklı para birimleri çevrilmeden ayrı toplanır
+- Ücretleri servis, kategori veya aya göre sıralayıp karşılaştıran sütun görünümü
 - `localStorage` ile yerel veri saklama, JSON dışa/içe aktarma
 - `manifest.json` ve `sw.js` ile tam çevrimdışı PWA desteği
 
