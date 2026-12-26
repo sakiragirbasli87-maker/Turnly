@@ -46,10 +46,8 @@
       --btn-danger-fg: #dc2626;
       --paid-pill-bg: #e6f7ed;
       --paid-pill-fg: #15803d;
-      --wire-edge: #7f848d;
-      --wire-body: #c9cdd4;
-      --wire-shine: #ffffff;
-      --wire-hole: #18181b;
+      --spiral-wire-bg: linear-gradient(90deg, #b8bcc4 0%, #f5f6f8 38%, #cfd3da 68%, #7f848d 100%);
+      --spiral-hole-bg: radial-gradient(circle at 40% 35%, #52525b 0%, #18181b 75%);
       --curl-sheen-bg: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(255,255,255,0.65) 78%, rgba(0,0,0,0.09) 100%);
       --shadow-shell: 0 16px 40px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.04);
       --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.03);
@@ -88,10 +86,8 @@
       --btn-danger-fg: #f87171;
       --paid-pill-bg: rgba(22, 163, 74, 0.18);
       --paid-pill-fg: #4ade80;
-      --wire-edge: #3f3f46;
-      --wire-body: #8e8e96;
-      --wire-shine: #ececef;
-      --wire-hole: #050506;
+      --spiral-wire-bg: linear-gradient(90deg, #52525b 0%, #d4d4d8 38%, #71717a 68%, #27272a 100%);
+      --spiral-hole-bg: radial-gradient(circle at 40% 35%, #27272a 0%, #09090b 75%);
       --curl-sheen-bg: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(255,255,255,0.16) 76%, rgba(0,0,0,0.35) 100%);
       --shadow-shell: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
       --shadow-card: 0 14px 32px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
@@ -273,7 +269,7 @@
       position: relative;
       margin: 0 auto 26px;
       width: 100%;
-      padding-top: 20px;
+      padding-top: 14px;
       perspective: 1000px;
       touch-action: pan-y;
       user-select: none;
@@ -281,41 +277,52 @@
       overflow-anchor: none;
     }
 
-    /* Metal tel halkalar: arka katman kağıdın arkasında, ön katman önünde durur */
+    /* Metallic Spiral Coils */
     .spiral-binding {
       position: absolute;
       top: 0;
       left: 20px;
       right: 20px;
-      height: 36px;
+      height: 28px;
       display: flex;
       justify-content: space-between;
+      align-items: flex-start;
+      z-index: 25;
       pointer-events: none;
     }
 
-    .spiral-back {
+    .spiral-unit {
+      position: relative;
+      width: 12px;
+      height: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .spiral-wire {
+      width: 5.5px;
+      height: 22px;
+      border-radius: 99px;
+      background: var(--spiral-wire-bg);
+      box-shadow:
+        1px 2px 3px rgba(0, 0, 0, 0.2),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      position: relative;
+      z-index: 2;
+      transform: rotate(-3deg);
+    }
+
+    .spiral-hole {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--spiral-hole-bg);
+      position: absolute;
+      bottom: 1px;
       z-index: 1;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
     }
-
-    .spiral-front {
-      z-index: 25;
-    }
-
-    .spiral-binding svg {
-      display: block;
-      width: 20px;
-      height: 36px;
-      overflow: visible;
-      fill: none;
-    }
-
-    .spiral-hole { fill: var(--wire-hole); }
-    .spiral-cast { stroke: rgba(0, 0, 0, 0.16); stroke-width: 4; }
-    .spiral-edge { stroke: var(--wire-edge); stroke-width: 4.4; }
-    .spiral-body { stroke: var(--wire-body); stroke-width: 3.2; }
-    .spiral-shine { stroke: var(--wire-shine); stroke-width: 1.1; }
-    .spiral-back .spiral-shine { opacity: 0.55; }
-    .spiral-lip { fill: var(--wire-hole); }
 
     /* Stacked Paper Back Layers */
     .paper-stack {
@@ -1411,8 +1418,7 @@
 
     <!-- Spiral-Bound Desk Calendar -->
     <section class="calendar-stage" id="calendar-stage" aria-label="Abonelik takvimi">
-      <div class="spiral-binding spiral-back" id="spiral-back" aria-hidden="true"></div>
-      <div class="spiral-binding spiral-front" id="spiral-front" aria-hidden="true"></div>
+      <div class="spiral-binding" id="spiral-binding" aria-hidden="true"></div>
       <div class="paper-stack">
         <div class="calendar-viewport" id="calendar-viewport">
           <!-- Underlying Sheet shown during flip -->
@@ -2169,22 +2175,14 @@
       const elToast = document.getElementById('toast');
 
       function initSpiralRings() {
-        // Delikten çıkan ön bacak tepeye kadar; tepeden sonrası kağıdın arkasına iner
-        const frontPath = 'M8 28.5C6.6 20 5.6 3 11 3';
-        const backPath = `${frontPath}C16 3 15.4 14 14.6 27`;
-        const wire = d => `
-          <path class="spiral-edge" d="${d}"/>
-          <path class="spiral-body" d="${d}"/>
-          <path class="spiral-shine" d="${d}" transform="translate(-0.5 -0.3)"/>`;
-        const back = `<svg viewBox="0 0 20 36">${wire(backPath)}</svg>`;
-        const front = `<svg viewBox="0 0 20 36">
-          <circle class="spiral-hole" cx="8" cy="28" r="4.6"/>
-          <path class="spiral-cast" d="M8.6 21L9.6 27.5"/>
-          ${wire(frontPath)}
-          <path class="spiral-lip" d="M3.6 26.6A4.6 4.6 0 1 0 12.4 26.6Q8 29 3.6 26.6Z"/>
-        </svg>`;
-        document.getElementById('spiral-back').innerHTML = back.repeat(12);
-        document.getElementById('spiral-front').innerHTML = front.repeat(12);
+        const container = document.getElementById('spiral-binding');
+        container.innerHTML = '';
+        for (let i = 0; i < 12; i++) {
+          const unit = document.createElement('div');
+          unit.className = 'spiral-unit';
+          unit.innerHTML = '<div class="spiral-wire"></div><div class="spiral-hole"></div>';
+          container.appendChild(unit);
+        }
       }
 
       const moneyFormatters = {};
