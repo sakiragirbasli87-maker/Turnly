@@ -39,7 +39,7 @@
     }
 
     :root {
-      --bar-height: 70px;
+      --bar-height: 52px;
       --bar-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
       --glass-accent: rgba(0, 79, 208, 0.8);
       --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(244, 244, 248, 0.48) 55%, rgba(255, 255, 255, 0.62));
@@ -1002,11 +1002,11 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
-      width: min(100% - 48px, 340px);
+      width: min((100% - 48px) * 0.75, 255px);
       height: var(--bar-height);
       margin: 0 auto;
-      padding: 0 8px;
-      border-radius: 35px;
+      padding: 0 6px;
+      border-radius: 26px;
       background: var(--glass-fill);
       -webkit-backdrop-filter: blur(12px) saturate(190%);
       backdrop-filter: blur(12px) saturate(190%);
@@ -1043,13 +1043,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      height: 58px;
+      gap: 2px;
+      height: 52px;
       padding: 0;
-      border-radius: 29px;
+      border-radius: 26px;
       background: none;
       color: var(--text-primary);
-      font-size: 12px;
+      font-size: 10.5px;
+      line-height: 1.2;
       font-weight: 600;
     }
 
@@ -1058,8 +1059,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 56px;
-      height: 56px;
+      width: 42px;
+      height: 42px;
       padding: 0;
       border-radius: 50%;
       background:
@@ -1069,6 +1070,14 @@
       color: #ffffff;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
       isolation: isolate;
+    }
+
+    /* Düğme küçük, dokunma alanı çubuk boyunca */
+    .glass-add::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
     }
 
     .glass-item:active,
@@ -1982,18 +1991,18 @@
   <!-- Sabit cam menü çubuğu -->
   <nav class="glass-bar" aria-label="Hızlı işlemler">
     <button type="button" class="glass-item" id="btn-prices">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
         <path d="M5 4v16M12 9v11M19 14v6"/>
       </svg>
       Ücretler
     </button>
     <button type="button" class="glass-add" id="btn-add-sub" title="Yeni abonelik ekle" aria-label="Yeni abonelik ekle">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
         <path d="M12 4.5v15M4.5 12h15"/>
       </svg>
     </button>
     <button type="button" class="glass-item" id="btn-receipt" aria-label="Aylık fatura çıkar" title="Aylık fatura çıkar">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/>
       </svg>
       Fatura
