@@ -1,0 +1,3128 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Turnly — Abonelik Takipçisi</title>
+  <meta name="description" content="Abonelik yenileme sürelerini spiral takvim arayüzüyle takip edin.">
+  <meta name="theme-color" id="meta-theme-color" content="#f5f5f7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Turnly">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <!-- Çevrimdışı hız için harici font bağlantısı kaldırıldı; yerel sistem font yığını kullanılıyor -->
+  <style>
+    :root {
+      --bg-outer: #f5f5f7;
+      --bg-app: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-top: #fafafa;
+      --bg-card-under: #f3f4f6;
+      --bg-stack-1: #ffffff;
+      --bg-stack-2: #fafafa;
+      --bg-sheet: #ffffff;
+      --bg-input: #fafafa;
+      --bg-stat: #f5f5f7;
+      --bg-hover: #f4f4f7;
+      --bg-nav-btn: #f3f3f6;
+      --bg-nav-btn-hover: #e7e7ec;
+      --text-primary: #111113;
+      --text-secondary: #8e8e93;
+      --text-muted: #d4d4d8;
+      --text-year: #a1a1aa;
+      --border-soft: #ececef;
+      --border-input: #e4e4e7;
+      --surface-pill: #f2f2f5;
+      --today-bg: #111113;
+      --today-fg: #ffffff;
+      --badge-bg: #ffffff;
+      --badge-fg: #111113;
+      --btn-primary-bg: #111113;
+      --btn-primary-fg: #ffffff;
+      --btn-danger-bg: #fef2f2;
+      --btn-danger-fg: #dc2626;
+      --paid-pill-bg: #e6f7ed;
+      --paid-pill-fg: #15803d;
+      --spiral-wire-bg: linear-gradient(90deg, #b8bcc4 0%, #f5f6f8 38%, #cfd3da 68%, #7f848d 100%);
+      --spiral-hole-bg: radial-gradient(circle at 40% 35%, #52525b 0%, #18181b 75%);
+      --curl-sheen-bg: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(255,255,255,0.65) 78%, rgba(0,0,0,0.09) 100%);
+      --shadow-shell: 0 16px 40px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.04);
+      --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.03);
+      --shadow-icon: 0 2px 6px rgba(0, 0, 0, 0.12);
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-outer: #09090b;
+      --bg-app: #121214;
+      --bg-card: #1c1c1f;
+      --bg-card-top: #232327;
+      --bg-card-under: #18181b;
+      --bg-stack-1: #18181b;
+      --bg-stack-2: #141416;
+      --bg-sheet: #1c1c1f;
+      --bg-input: #27272a;
+      --bg-stat: #27272a;
+      --bg-hover: #27272a;
+      --bg-nav-btn: #27272a;
+      --bg-nav-btn-hover: #3f3f46;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #52525b;
+      --text-year: #71717a;
+      --border-soft: #2e2e32;
+      --border-input: #3f3f46;
+      --surface-pill: #27272a;
+      --today-bg: #f4f4f5;
+      --today-fg: #111113;
+      --badge-bg: #111113;
+      --badge-fg: #f4f4f5;
+      --btn-primary-bg: #f4f4f5;
+      --btn-primary-fg: #111113;
+      --btn-danger-bg: rgba(220, 38, 38, 0.16);
+      --btn-danger-fg: #f87171;
+      --paid-pill-bg: rgba(22, 163, 74, 0.18);
+      --paid-pill-fg: #4ade80;
+      --spiral-wire-bg: linear-gradient(90deg, #52525b 0%, #d4d4d8 38%, #71717a 68%, #27272a 100%);
+      --spiral-hole-bg: radial-gradient(circle at 40% 35%, #27272a 0%, #09090b 75%);
+      --curl-sheen-bg: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(255,255,255,0.16) 76%, rgba(0,0,0,0.35) 100%);
+      --shadow-shell: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      --shadow-card: 0 14px 32px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
+      --shadow-icon: 0 2px 8px rgba(0, 0, 0, 0.4);
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, select, input {
+      touch-action: manipulation;
+    }
+
+    html {
+      scrollbar-gutter: stable;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    /* App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top, 12px) 20px env(safe-area-inset-bottom, 28px);
+      overflow-x: hidden;
+      overflow-anchor: none;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 28px 16px;
+        align-items: center;
+      }
+      .app-shell {
+        min-height: 840px;
+        max-height: none;
+        border-radius: 44px;
+        box-shadow: var(--shadow-shell);
+        padding: 20px 22px 32px;
+      }
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 44px;
+      margin-bottom: 18px;
+    }
+
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      user-select: none;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--surface-pill);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn.info-ring {
+      color: var(--text-primary);
+    }
+
+    /* Hero Metric */
+    .hero-metric {
+      text-align: center;
+      margin-top: 6px;
+      margin-bottom: 34px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-amount {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .hero-amount.bump {
+      transform: translateY(-3px) scale(0.97);
+      opacity: 0.4;
+    }
+
+    .hero-subtitle {
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    .hero-today-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-pill);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .hero-today-pill.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Spiral Desk Calendar Container */
+    .calendar-stage {
+      position: relative;
+      margin: 0 auto 26px;
+      width: 100%;
+      padding-top: 14px;
+      perspective: 1000px;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-anchor: none;
+    }
+
+    /* Metallic Spiral Coils */
+    .spiral-binding {
+      position: absolute;
+      top: 0;
+      left: 20px;
+      right: 20px;
+      height: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .spiral-unit {
+      position: relative;
+      width: 12px;
+      height: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .spiral-wire {
+      width: 5.5px;
+      height: 22px;
+      border-radius: 99px;
+      background: var(--spiral-wire-bg);
+      box-shadow:
+        1px 2px 3px rgba(0, 0, 0, 0.2),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      position: relative;
+      z-index: 2;
+      transform: rotate(-3deg);
+    }
+
+    .spiral-hole {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--spiral-hole-bg);
+      position: absolute;
+      bottom: 1px;
+      z-index: 1;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Stacked Paper Back Layers */
+    .paper-stack {
+      position: relative;
+    }
+
+    .paper-stack::before,
+    .paper-stack::after {
+      content: '';
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: -5px;
+      height: 24px;
+      border-radius: 0 0 24px 24px;
+      background: var(--bg-stack-1);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+      z-index: 0;
+    }
+
+    .paper-stack::after {
+      left: 12px;
+      right: 12px;
+      bottom: -10px;
+      background: var(--bg-stack-2);
+      border-color: var(--border-soft);
+      z-index: -1;
+    }
+
+    /* Calendar Card Frame */
+    .calendar-viewport {
+      position: relative;
+      z-index: 2;
+      border-radius: 26px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      contain: layout style paint;
+    }
+
+    .calendar-sheet {
+      position: relative;
+      background: linear-gradient(180deg, var(--bg-card-top) 0%, var(--bg-card) 12%, var(--bg-card) 100%);
+      border-radius: 26px;
+      padding: 28px 16px 18px;
+      transform-origin: center top;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .calendar-sheet.dragging {
+      transition: none !important;
+      will-change: transform;
+    }
+
+    .calendar-sheet.snap-back {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Underneath preview sheet during flip */
+    .calendar-sheet-under {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      border-radius: 26px;
+      background: linear-gradient(180deg, var(--bg-card-under) 0%, var(--bg-card) 16%, var(--bg-card) 100%);
+      padding: 28px 16px 18px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Lightweight GPU-composited sheen layer (opacity + transform only) */
+    .curl-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      pointer-events: none;
+      z-index: 18;
+      opacity: 0;
+      background: var(--curl-sheen-bg);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    @keyframes pageCurlUp {
+      0% {
+        transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg);
+        opacity: 1;
+      }
+      50% {
+        transform: perspective(1000px) translate3d(0, -10px, 0) rotateX(48deg);
+        opacity: 0.72;
+      }
+      100% {
+        transform: perspective(1000px) translate3d(0, -24px, 0) rotateX(88deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes pageFlipDown {
+      0% {
+        transform: perspective(1000px) translate3d(0, -16px, 0) rotateX(-78deg);
+        opacity: 0;
+      }
+      45% {
+        transform: perspective(1000px) translate3d(0, -4px, 0) rotateX(-24deg);
+        opacity: 0.9;
+      }
+      100% {
+        transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes curlSheenUp {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 60%, 0);
+      }
+      45% {
+        opacity: 0.9;
+        transform: translate3d(0, 0%, 0);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(0, -55%, 0);
+      }
+    }
+
+    .calendar-sheet.anim-next {
+      z-index: 6;
+      will-change: transform, opacity;
+      animation: pageCurlUp 0.3s cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
+    }
+
+    .calendar-sheet.anim-prev {
+      z-index: 6;
+      will-change: transform, opacity;
+      animation: pageFlipDown 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .calendar-sheet-under.show {
+      opacity: 1;
+    }
+
+    .curl-overlay.anim-sheen {
+      will-change: transform, opacity;
+      animation: curlSheenUp 0.3s cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
+    }
+
+    /* Month Header */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px 14px;
+    }
+
+    .cal-month-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .cal-month-title span {
+      font-weight: 500;
+      color: var(--text-year);
+      margin-left: 3px;
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cal-nav-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: var(--bg-nav-btn);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .cal-nav-btn:hover {
+      background: var(--bg-nav-btn-hover);
+    }
+
+    .cal-nav-btn:active {
+      transform: scale(0.9);
+      background: var(--border-input);
+    }
+
+    /* Weekday Row */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .cal-weekday {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    /* Days Grid — fixed 6 rows prevents vertical page jumping */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(6, 44px);
+      row-gap: 5px;
+      column-gap: 2px;
+    }
+
+    .cal-cell {
+      position: relative;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      padding: 0;
+      cursor: pointer;
+      transition: background-color 0.14s ease, transform 0.12s ease;
+    }
+
+    .cal-cell:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .cal-cell:active {
+      transform: scale(0.92);
+    }
+
+    .cal-cell.outside .cal-day-num {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .cal-day-num {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cal-cell.today .cal-day-num {
+      background: var(--today-bg);
+      color: var(--today-fg);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.24);
+      font-weight: 700;
+    }
+
+    /* Subscription Brand Icon inside Calendar Cell */
+    .cal-icon-wrap {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cal-cell:hover .cal-icon-wrap {
+      transform: scale(1.08);
+    }
+
+    .cal-icon-wrap.paid {
+      opacity: 0.4;
+    }
+
+    .cal-icon-wrap .brand-svg-box {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-icon);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-cell.today .cal-icon-wrap .brand-svg-box {
+      box-shadow: 0 0 0 2px var(--today-bg), var(--shadow-icon);
+    }
+
+    .cal-day-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -3px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 3px;
+      border-radius: 99px;
+      background: var(--badge-bg);
+      color: var(--badge-fg);
+      font-size: 9px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cal-cell.today .cal-day-badge {
+      background: var(--today-bg);
+      color: var(--today-fg);
+    }
+
+    .cal-multi-dot {
+      position: absolute;
+      top: -2px;
+      right: -3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--today-bg);
+      color: var(--today-fg);
+      font-size: 8.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 1.5px #ffffff;
+    }
+
+    /* Upcoming Section */
+    .upcoming-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      margin-top: 6px;
+    }
+
+    .upcoming-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    .upcoming-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .sort-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .sort-select {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-pill);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 24px 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      outline: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sort-select:hover {
+      background: var(--bg-nav-btn-hover);
+    }
+
+    .sort-chevron {
+      position: absolute;
+      right: 8px;
+      pointer-events: none;
+      color: #71717a;
+    }
+
+    /* Subscription List Rows */
+    .sub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sub-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 8px;
+      border-radius: 16px;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .sub-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .sub-row:active {
+      transform: scale(0.985);
+    }
+
+    .sub-row.is-paid {
+      opacity: 0.55;
+    }
+
+    .sub-row-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sub-row-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sub-row-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .paid-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--paid-pill-bg);
+      color: var(--paid-pill-fg);
+    }
+
+    .cycle-pill {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: var(--surface-pill);
+      color: var(--text-secondary);
+    }
+
+    .sub-row-date {
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sub-row-price {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.015em;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+    }
+
+    .empty-state button {
+      margin-top: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 18, 0.38);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+      overscroll-behavior: contain;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    @media (min-width: 520px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 430px;
+      max-height: 90vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--bg-sheet);
+      border-radius: 28px 28px 0 0;
+      padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.12);
+      transform: translate3d(0, 24px, 0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      contain: layout paint;
+    }
+
+    .modal-backdrop.open .sheet {
+      transform: translate3d(0, 0, 0);
+    }
+
+    @media (min-width: 520px) {
+      .sheet {
+        border-radius: 28px;
+        padding: 16px 22px 24px;
+        transform: translate3d(0, 14px, 0);
+      }
+      .modal-backdrop.open .sheet {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .sheet-grabber {
+      width: 36px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-input);
+      margin: 0 auto 14px;
+    }
+
+    @media (min-width: 520px) {
+      .sheet-grabber {
+        display: none;
+      }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .preset-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .preset-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .preset-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+      border: 1.5px solid transparent;
+      border-radius: 14px;
+      background: var(--bg-stat);
+      cursor: pointer;
+      flex-shrink: 0;
+      width: 60px;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .preset-chip.active {
+      border-color: var(--text-primary);
+      background: var(--bg-sheet);
+    }
+
+    .preset-chip-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .preset-chip-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 52px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #71717a;
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border-input);
+      border-radius: 12px;
+      background: var(--bg-input);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--text-primary);
+      background: var(--bg-sheet);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid var(--border-input);
+      border-radius: 14px;
+      background: var(--bg-sheet);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 14px;
+      background: var(--btn-danger-bg);
+      color: var(--btn-danger-fg);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* Info / Stats Modal */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg-stat);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .stat-card-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #71717a;
+    }
+
+    .stat-card-val {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .cat-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .cat-bar-track {
+      height: 7px;
+      border-radius: 99px;
+      background: var(--bg-nav-btn-hover);
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--text-primary);
+      transition: width 0.35s ease;
+    }
+
+    .pwa-box {
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+      background: var(--bg-input);
+      margin-bottom: 14px;
+    }
+
+    .pwa-box-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .pwa-box-desc {
+      font-size: 12px;
+      color: #71717a;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(17, 17, 19, 0.92);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .color-dots {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .color-dot.active {
+      border-color: var(--text-primary);
+      transform: scale(1.1);
+      box-shadow: 0 0 0 2px var(--bg-sheet) inset;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-soft);
+      margin: 14px 0;
+    }
+
+    .theme-segment {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--bg-stat);
+    }
+
+    .theme-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .theme-seg-btn.active {
+      background: var(--bg-sheet);
+      color: var(--text-primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .plan-picker {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-stat);
+      border: 1px solid var(--border-soft);
+    }
+
+    .plan-picker.visible {
+      display: block;
+    }
+
+    .plan-picker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .plan-picker-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .plan-picker-meta {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .plan-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .plan-chip {
+      border: 1px solid var(--border-input);
+      background: var(--bg-sheet);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .plan-chip span.plan-chip-price {
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plan-chip.active {
+      border-color: var(--text-primary);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+    }
+
+    .plan-chip.active span.plan-chip-price {
+      color: var(--btn-primary-fg);
+      opacity: 0.85;
+    }
+
+    .plan-source-link {
+      display: inline-block;
+      margin-top: 7px;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .hidden-file {
+      display: none;
+    }
+
+    .day-sheet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .detail-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: #f5f5f7;
+      border-radius: 18px;
+    }
+
+    .detail-hero-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .detail-hero-price {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <button class="icon-btn" id="btn-back-today" title="Bu aya dön" aria-label="Bu aya dön">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
+      <h1 class="topbar-title">Turnly</h1>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-theme-toggle" title="Aydınlık / Karanlık mod" aria-label="Aydınlık veya karanlık moda geç">
+          <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="theme-icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-add-sub" title="Yeni abonelik ekle" aria-label="Yeni abonelik ekle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+        <button class="icon-btn info-ring" id="btn-info" title="Özet ve ayarlar" aria-label="Özet ve ayarlar">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <g fill="currentColor" stroke="none">
+              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9"/>
+              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(45 12 12)"/>
+              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(90 12 12)"/>
+              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(135 12 12)"/>
+              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(180 12 12)"/>
+              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(225 12 12)"/>
+              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(270 12 12)"/>
+              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(315 12 12)"/>
+            </g>
+            <circle cx="12" cy="12" r="6.2" stroke="currentColor" stroke-width="2.6" fill="none"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Amount -->
+    <section class="hero-metric">
+      <div class="hero-amount" id="hero-amount">₺0,00</div>
+      <div class="hero-subtitle" id="hero-subtitle">Bu ay kalan</div>
+      <button class="hero-today-pill" id="btn-jump-today">
+        <span>Bu aya dön</span>
+      </button>
+    </section>
+
+    <!-- Spiral-Bound Desk Calendar -->
+    <section class="calendar-stage" id="calendar-stage" aria-label="Abonelik takvimi">
+      <div class="spiral-binding" id="spiral-binding" aria-hidden="true"></div>
+      <div class="paper-stack">
+        <div class="calendar-viewport" id="calendar-viewport">
+          <!-- Underlying Sheet shown during flip -->
+          <div class="calendar-sheet-under" id="calendar-under" aria-hidden="true"></div>
+          <!-- Curl sheen overlay -->
+          <div class="curl-overlay" id="curl-overlay" aria-hidden="true"></div>
+          <!-- Active Sheet -->
+          <div class="calendar-sheet" id="calendar-sheet">
+            <div class="cal-header">
+              <div class="cal-month-title" id="cal-month-title">Aralık <span>2026</span></div>
+              <div class="cal-nav">
+                <button class="cal-nav-btn" id="btn-prev-month" aria-label="Önceki ay">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 18l-6-6 6-6"/>
+                  </svg>
+                </button>
+                <button class="cal-nav-btn" id="btn-next-month" aria-label="Sonraki ay">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18l6-6-6-6"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="cal-weekdays">
+              <div class="cal-weekday">Pzt</div>
+              <div class="cal-weekday">Sal</div>
+              <div class="cal-weekday">Çar</div>
+              <div class="cal-weekday">Per</div>
+              <div class="cal-weekday">Cum</div>
+              <div class="cal-weekday">Cmt</div>
+              <div class="cal-weekday">Paz</div>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upcoming List -->
+    <section class="upcoming-section">
+      <div class="upcoming-header">
+        <h2 class="upcoming-title">Yaklaşanlar</h2>
+        <div class="sort-select-wrap">
+          <select id="sort-select" class="sort-select" aria-label="Sıralama ölçütü">
+            <option value="date">Tarihe göre</option>
+            <option value="price_desc">Tutar (Yüksek)</option>
+            <option value="price_asc">Tutar (Düşük)</option>
+            <option value="name">İsme göre</option>
+          </select>
+          <svg class="sort-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </div>
+      </div>
+      <div class="sub-list" id="sub-list"></div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Subscription Sheet -->
+  <div class="modal-backdrop" id="modal-form">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="form-modal-title">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title" id="form-modal-title">Abonelik Ekle</h3>
+        <button class="icon-btn" data-close="modal-form" aria-label="Kapat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="preset-strip" id="preset-strip"></div>
+
+      <div class="plan-picker" id="plan-picker">
+        <div class="plan-picker-head">
+          <span class="plan-picker-title" id="plan-picker-title">Plan seç</span>
+          <span class="plan-picker-meta">Aralık 2026</span>
+        </div>
+        <div class="plan-chips" id="plan-chips"></div>
+        <a class="plan-source-link" id="plan-source-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Resmî / güncel kaynakta kontrol et ↗</a>
+      </div>
+
+      <form id="sub-form">
+        <input type="hidden" id="field-id">
+        <input type="hidden" id="field-icon-key" value="custom">
+
+        <div class="form-group">
+          <label class="form-label" for="field-name">Abonelik adı</label>
+          <input class="form-input" id="field-name" type="text" placeholder="Örn. Spotify, Netflix" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="field-price">Tutar</label>
+            <input class="form-input" id="field-price" type="number" step="0.01" min="0" placeholder="0.00" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="field-cycle">Döngü</label>
+            <select class="form-select" id="field-cycle">
+              <option value="monthly">Aylık</option>
+              <option value="yearly">Yıllık</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="field-day">Yenileme günü (1-31)</label>
+            <input class="form-input" id="field-day" type="number" min="1" max="31" required>
+          </div>
+          <div class="form-group" id="group-month">
+            <label class="form-label" for="field-month">Yenileme ayı</label>
+            <select class="form-select" id="field-month"></select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="field-category">Kategori</label>
+            <select class="form-select" id="field-category">
+              <option value="Eğlence">Eğlence</option>
+              <option value="Üretkenlik">Üretkenlik</option>
+              <option value="Bulut">Bulut</option>
+              <option value="Tasarım">Tasarım</option>
+              <option value="Yapay Zeka">Yapay Zeka</option>
+              <option value="Diğer">Diğer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="field-reminder">Hatırlatma</label>
+            <select class="form-select" id="field-reminder">
+              <option value="1">1 gün önce</option>
+              <option value="3">3 gün önce</option>
+              <option value="7">1 hafta önce</option>
+              <option value="0">Kapalı</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" id="group-custom-color">
+          <label class="form-label">Simge rengi (özel)</label>
+          <div class="color-dots" id="color-dots"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="field-notes">Not (isteğe bağlı)</label>
+          <input class="form-input" id="field-notes" type="text" placeholder="Örn. Aile planı, ortak hesap">
+        </div>
+
+        <button type="submit" class="btn-primary" id="btn-save-sub">Kaydet</button>
+        <div class="btn-row" id="edit-extra-actions" style="display:none;">
+          <button type="button" class="btn-secondary" id="btn-toggle-paid">Ödendi işaretle</button>
+          <button type="button" class="btn-danger" id="btn-delete-sub">Sil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Day Detail Sheet (for days with multiple subs) -->
+  <div class="modal-backdrop" id="modal-day">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="day-modal-title">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title" id="day-modal-title">Gün Detayı</h3>
+        <button class="icon-btn" data-close="modal-day" aria-label="Kapat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="day-sheet-list" id="day-sheet-list"></div>
+      <button type="button" class="btn-primary" id="btn-add-on-day">Bu güne abonelik ekle</button>
+    </div>
+  </div>
+
+  <!-- Info / Summary & PWA Settings Sheet -->
+  <div class="modal-backdrop" id="modal-info">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title" id="info-modal-title">Özet & Ayarlar</h3>
+        <button class="icon-btn" data-close="modal-info" aria-label="Kapat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-card-label">Aylık ortalama</div>
+          <div class="stat-card-val" id="stat-monthly">₺0,00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Yıllık projeksiyon</div>
+          <div class="stat-card-val" id="stat-yearly">₺0,00</div>
+        </div>
+      </div>
+
+      <div class="cat-bar-list" id="cat-bar-list"></div>
+
+      <div class="form-group">
+        <label class="form-label">Görünüm / Tema</label>
+        <div class="theme-segment" id="theme-segment" role="group" aria-label="Tema seçimi">
+          <button type="button" class="theme-seg-btn" data-theme-choice="system">Sistem</button>
+          <button type="button" class="theme-seg-btn" data-theme-choice="light">Açık</button>
+          <button type="button" class="theme-seg-btn" data-theme-choice="dark">Karanlık</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="setting-currency">Para birimi</label>
+        <select class="form-select" id="setting-currency">
+          <option value="TRY">₺ — Türk Lirası (TRY)</option>
+          <option value="USD">$ — ABD Doları (USD)</option>
+          <option value="EUR">€ — Euro (EUR)</option>
+        </select>
+      </div>
+
+      <div class="pwa-box">
+        <div class="pwa-box-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="3"/>
+            <path d="M12 18h.01"/>
+          </svg>
+          PWA & Ana Ekrana Ekleme
+        </div>
+        <p class="pwa-box-desc">Bu uygulama manifest ve mobil simgeleriyle PWA uyumludur. Mobil tarayıcıda <strong>Paylaş → Ana Ekrana Ekle</strong> (iOS) veya <strong>Menü → Uygulamayı yükle</strong> (Android) ile tam ekran kullanabilirsiniz. Verileriniz tarayıcınızda güvenle saklanır.</p>
+        <button type="button" class="btn-primary" id="btn-pwa-install" style="display:none; margin-top:10px; padding:10px;">Uygulamayı Yükle</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" id="btn-export">JSON Dışa Aktar</button>
+        <button type="button" class="btn-secondary" id="btn-import">JSON İçe Aktar</button>
+        <input type="file" id="import-file" class="hidden-file" accept=".json,application/json">
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" id="btn-reset-demo">Örnek verileri yükle</button>
+        <button type="button" class="btn-danger" id="btn-clear-demo">Örnekleri sil</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-danger" id="btn-delete-all">Her şeyi sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const MONTHS_TR = [
+        'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+        'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
+      ];
+      const MONTHS_SHORT_TR = [
+        'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz',
+        'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'
+      ];
+      const DAYS_TR = [
+        'Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'
+      ];
+
+      const CUSTOM_COLORS = [
+        '#111113', '#2563eb', '#16a34a', '#dc2626',
+        '#9333ea', '#ea580c', '#0891b2', '#db2777'
+      ];
+
+      const CURRENCIES = {
+        TRY: { symbol: '₺', locale: 'tr-TR' },
+        USD: { symbol: '$', locale: 'en-US' },
+        EUR: { symbol: '€', locale: 'de-DE' }
+      };
+
+      const STORAGE_KEY = 'abonelikler_pwa_v1';
+
+      // Doğrulanmış güncel plan fiyatları (Aralık 2026 Türkiye & küresel web tarifeleri)
+      const PLAN_CATALOG = {
+        spotify: {
+          source: 'https://shiftdelete.net/dijital-abonelik-fiyatlari',
+          plans: [
+            { name: 'Öğrenci', price: 60.00, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Bireysel', price: 115.00, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Duo', price: 159.00, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Aile', price: 199.00, cycle: 'monthly', currency: 'TRY' }
+          ]
+        },
+        netflix: {
+          source: 'https://shiftdelete.net/dijital-abonelik-fiyatlari',
+          plans: [
+            { name: 'Temel', price: 259.99, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Standart', price: 389.99, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Premium', price: 499.99, cycle: 'monthly', currency: 'TRY' }
+          ]
+        },
+        youtube: {
+          source: 'https://shiftdelete.net/dijital-abonelik-fiyatlari',
+          plans: [
+            { name: 'Premium Lite', price: 79.99, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Öğrenci', price: 79.99, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Bireysel', price: 119.99, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Aile', price: 239.99, cycle: 'monthly', currency: 'TRY' }
+          ]
+        },
+        disney: {
+          source: 'https://shiftdelete.net/dijital-abonelik-fiyatlari',
+          plans: [
+            { name: 'Reklamlı', price: 249.90, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Reklamsız', price: 449.90, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Reklamlı (Yıllık)', price: 2499.00, cycle: 'yearly', currency: 'TRY' },
+            { name: 'Reklamsız (Yıllık)', price: 4499.00, cycle: 'yearly', currency: 'TRY' }
+          ]
+        },
+        hbomax: {
+          source: 'https://shiftdelete.net/dijital-abonelik-fiyatlari',
+          plans: [
+            { name: 'Reklamlı (İlk 3 ay)', price: 159.90, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Reklamlı Temel', price: 199.90, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Standart', price: 229.90, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Özel (4K)', price: 299.90, cycle: 'monthly', currency: 'TRY' }
+          ]
+        },
+        prime: {
+          source: 'https://shiftdelete.net/dijital-abonelik-fiyatlari',
+          plans: [
+            { name: 'Standart', price: 99.90, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Reklamsız Video (+59,90)', price: 159.80, cycle: 'monthly', currency: 'TRY' }
+          ]
+        },
+        tvplus: {
+          source: 'https://www.krttv.com.tr/ekonomi/netflix-amazon-prime-ve-youtube-premium-ne-kadar-oldu-2026-2027-guncel-dijital-platform-ucretleri-249409',
+          plans: [
+            { name: 'Kampanyalı (İlk 3 ay)', price: 199.00, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Aylık Paket', price: 299.00, cycle: 'monthly', currency: 'TRY' }
+          ]
+        },
+        tabii: {
+          source: 'https://shiftdelete.net/dijital-abonelik-fiyatlari',
+          plans: [
+            { name: 'Ücretsiz (Reklamlı)', price: 0, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Premium', price: 99.00, cycle: 'monthly', currency: 'TRY' }
+          ]
+        },
+        trendyolplus: {
+          source: 'https://kartavantaj.com/blog/trendyol-plus-nedir-ucreti-ve-avantajlari-2026',
+          plans: [
+            { name: 'Plus Standart', price: 75.00, cycle: 'monthly', currency: 'TRY' }
+          ]
+        },
+        tod: {
+          source: 'https://www.todtv.com.tr/satinal',
+          plans: [
+            { name: 'Eğlence (Yıllık)', price: 129.00, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Eğlence (Aylık)', price: 169.00, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Spor Dünyası (Yıllık)', price: 229.00, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Spor Dünyası (Aylık)', price: 350.00, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Taraftar', price: 419.00, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Süper Lig (Sezonluk)', price: 479.00, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Süper Dolu', price: 529.00, cycle: 'monthly', currency: 'TRY' }
+          ]
+        },
+        beinconnect: {
+          source: 'https://digiturk.org.tr/bein-connect-paketleri/',
+          plans: [
+            { name: 'Öğrenci', price: 199.00, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Taraftar', price: 349.00, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Sporun Yıldızı', price: 399.00, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Yıldız Dolu', price: 439.00, cycle: 'monthly', currency: 'TRY' }
+          ]
+        },
+        googleone: {
+          source: 'https://shiftdelete.net/dijital-abonelik-fiyatlari',
+          plans: [
+            { name: 'Basic 100 GB', price: 84.99, cycle: 'monthly', currency: 'TRY' },
+            { name: 'AI Plus', price: 359.99, cycle: 'monthly', currency: 'TRY' },
+            { name: 'AI Pro', price: 869.99, cycle: 'monthly', currency: 'TRY' }
+          ]
+        },
+        icloud: {
+          source: 'https://shiftdelete.net/dijital-abonelik-fiyatlari',
+          plans: [
+            { name: '50 GB', price: 49.99, cycle: 'monthly', currency: 'TRY' },
+            { name: '200 GB', price: 169.99, cycle: 'monthly', currency: 'TRY' },
+            { name: '2 TB', price: 549.99, cycle: 'monthly', currency: 'TRY' },
+            { name: '6 TB', price: 1699.99, cycle: 'monthly', currency: 'TRY' },
+            { name: '12 TB', price: 3399.99, cycle: 'monthly', currency: 'TRY' }
+          ]
+        },
+        gemini: {
+          source: 'https://shiftdelete.net/dijital-abonelik-fiyatlari',
+          plans: [
+            { name: 'Google AI Plus', price: 359.99, cycle: 'monthly', currency: 'TRY' },
+            { name: 'AI Premium', price: 719.99, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Google AI Pro', price: 869.99, cycle: 'monthly', currency: 'TRY' }
+          ]
+        },
+        claude: {
+          source: 'https://shiftdelete.net/chatgpt-gemini-claude-turkiye-fiyatlari-yapay-zeka-abonelik',
+          plans: [
+            { name: 'Pro (App Store TR)', price: 999.99, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Pro (Web)', price: 20.00, cycle: 'monthly', currency: 'USD' }
+          ]
+        },
+        chatgpt: {
+          source: 'https://shiftdelete.net/chatgpt-gemini-claude-turkiye-fiyatlari-yapay-zeka-abonelik',
+          plans: [
+            { name: 'Plus (App Store TR)', price: 999.99, cycle: 'monthly', currency: 'TRY' },
+            { name: 'Plus (Web)', price: 20.00, cycle: 'monthly', currency: 'USD' },
+            { name: 'Pro (Web)', price: 200.00, cycle: 'monthly', currency: 'USD' }
+          ]
+        },
+        elevenlabs: {
+          source: 'https://elevenlabs.io/pricing',
+          plans: [
+            { name: 'Starter', price: 6.00, cycle: 'monthly', currency: 'USD' },
+            { name: 'Creator', price: 22.00, cycle: 'monthly', currency: 'USD' },
+            { name: 'Pro', price: 99.00, cycle: 'monthly', currency: 'USD' }
+          ]
+        }
+      };
+
+      // Crisp inline SVG Brand Icons matching the video style
+      const BRAND_ICONS = {
+        spotify: {
+          label: 'Spotify',
+          bg: '#0e1011',
+          defaultPrice: 115.00,
+          defaultCategory: 'Eğlence',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#121314"/>
+            <circle cx="20" cy="20" r="14" fill="#1DB954"/>
+            <path d="M13 15.8c4.6-1.4 10.1-1.1 14.2 1.2" stroke="#111" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <path d="M14.2 20.4c3.9-1.1 8.5-.9 11.8 1.1" stroke="#111" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M15.4 24.7c3.1-.8 6.8-.6 9.5 1" stroke="#111" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </svg>`
+        },
+        netflix: {
+          label: 'Netflix',
+          bg: '#111113',
+          defaultPrice: 259.99,
+          defaultCategory: 'Eğlence',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#111113"/>
+            <path d="M12.5 8h5.2v24h-5.2z" fill="#b1060f"/>
+            <path d="M22.3 8h5.2v24h-5.2z" fill="#b1060f"/>
+            <path d="M12.5 8h5.2l9.8 24h-5.2z" fill="#e50914"/>
+          </svg>`
+        },
+        figma: {
+          label: 'Figma',
+          bg: '#1e1e22',
+          defaultPrice: 499.00,
+          defaultCategory: 'Tasarım',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#1e1e22"/>
+            <path d="M16 14a3.5 3.5 0 013.5-3.5H20v7h-.5A3.5 3.5 0 0116 14z" fill="#F24E1E"/>
+            <path d="M20 10.5h.5a3.5 3.5 0 010 7H20v-7z" fill="#FF7262"/>
+            <path d="M16 21a3.5 3.5 0 013.5-3.5H20v7h-.5A3.5 3.5 0 0116 21z" fill="#A259FF"/>
+            <circle cx="23.5" cy="21" r="3.5" fill="#1ABCFE"/>
+            <path d="M16 28a3.5 3.5 0 013.5-3.5H20V28a3.5 3.5 0 01-7 0z" fill="#0ACF83" transform="translate(3,0)"/>
+          </svg>`
+        },
+        dropbox: {
+          label: 'Dropbox',
+          bg: '#0061FF',
+          defaultPrice: 389.00,
+          defaultCategory: 'Bulut',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#0061FF"/>
+            <polygon points="20,16 13.5,11.5 8,16 14.5,20.5" fill="#ffffff"/>
+            <polygon points="20,16 26.5,11.5 32,16 25.5,20.5" fill="#ffffff"/>
+            <polygon points="8,24.5 14.5,20 20,24.5 13.5,29" fill="#ffffff"/>
+            <polygon points="32,24.5 25.5,20 20,24.5 26.5,29" fill="#ffffff"/>
+            <polygon points="20,25.8 14.5,30 20,33.5 25.5,30" fill="#ffffff" opacity="0.9"/>
+          </svg>`
+        },
+        notion: {
+          label: 'Notion',
+          bg: '#ffffff',
+          defaultPrice: 349.00,
+          defaultCategory: 'Üretkenlik',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#ffffff"/>
+            <rect x="7" y="7" width="26" height="26" rx="5" fill="#ffffff" stroke="#18181b" stroke-width="2.2"/>
+            <path d="M14.5 27V14l11 13V14" stroke="#18181b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>`
+        },
+        googleone: {
+          label: 'Google One',
+          bg: '#ffffff',
+          defaultPrice: 84.99,
+          defaultCategory: 'Bulut',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#f8f9fb"/>
+            <path d="M22.5 10v20" stroke="#4285F4" stroke-width="5.2" stroke-linecap="round"/>
+            <path d="M15.5 16.5l7-6.5" stroke="#EA4335" stroke-width="5.2" stroke-linecap="round"/>
+            <path d="M22.5 10l-7 6.5" stroke="#FBBC04" stroke-width="5.2" stroke-linecap="round" opacity="0.45"/>
+            <circle cx="22.5" cy="27.4" r="2.6" fill="#34A853"/>
+          </svg>`
+        },
+        youtube: {
+          label: 'YouTube',
+          bg: '#FF0000',
+          defaultPrice: 79.99,
+          defaultCategory: 'Eğlence',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#FF0000"/>
+            <polygon points="16.5,13 28,20 16.5,27" fill="#ffffff"/>
+          </svg>`
+        },
+        icloud: {
+          label: 'iCloud+',
+          bg: '#38bdf8',
+          defaultPrice: 49.99,
+          defaultCategory: 'Bulut',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <defs><linearGradient id="icg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs>
+            <rect width="40" height="40" fill="url(#icg)"/>
+            <path d="M13 27h14.5a5 5 0 00.6-9.96A7 7 0 0014.4 15.5a4.5 4.5 0 00-1.4 8.76V27z" fill="#ffffff"/>
+          </svg>`
+        },
+        chatgpt: {
+          label: 'ChatGPT',
+          bg: '#111113',
+          defaultPrice: 999.99,
+          defaultCategory: 'Yapay Zeka',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#10a37f"/>
+            <circle cx="20" cy="20" r="8.5" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-dasharray="4 3"/>
+            <circle cx="20" cy="20" r="3.4" fill="#ffffff"/>
+          </svg>`
+        },
+        prime: {
+          label: 'Prime',
+          bg: '#00A8E1',
+          defaultPrice: 99.90,
+          defaultCategory: 'Eğlence',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#00A8E1"/>
+            <path d="M10 24c6 4.5 14 4.5 20 0" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+            <path d="M26 22.5l4.2 1.2-1.4 4" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>`
+        },
+        claude: {
+          label: 'Claude',
+          bg: '#D97757',
+          defaultPrice: 999.99,
+          defaultCategory: 'Yapay Zeka',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#D97757"/>
+            <g stroke="#ffffff" stroke-width="2.6" stroke-linecap="round">
+              <line x1="20" y1="9" x2="20" y2="31"/>
+              <line x1="9" y1="20" x2="31" y2="20"/>
+              <line x1="12.2" y1="12.2" x2="27.8" y2="27.8"/>
+              <line x1="27.8" y1="12.2" x2="12.2" y2="27.8"/>
+            </g>
+            <circle cx="20" cy="20" r="3.4" fill="#D97757"/>
+          </svg>`
+        },
+        gemini: {
+          label: 'Gemini',
+          bg: '#0f172a',
+          defaultPrice: 359.99,
+          defaultCategory: 'Yapay Zeka',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <defs><linearGradient id="gmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4285F4"/><stop offset="55%" stop-color="#9B72CB"/><stop offset="100%" stop-color="#D96570"/></linearGradient></defs>
+            <rect width="40" height="40" fill="#0f172a"/>
+            <path d="M20 6c1 7.6 6.4 13 14 14-7.6 1-13 6.4-14 14-1-7.6-6.4-13-14-14 7.6-1 13-6.4 14-14z" fill="url(#gmg)"/>
+          </svg>`
+        },
+        elevenlabs: {
+          label: 'ElevenLabs',
+          bg: '#111113',
+          defaultPrice: 6.00,
+          defaultCategory: 'Yapay Zeka',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#111113"/>
+            <rect x="13.5" y="10" width="4.5" height="20" rx="1.2" fill="#ffffff"/>
+            <rect x="22" y="10" width="4.5" height="20" rx="1.2" fill="#ffffff"/>
+          </svg>`
+        },
+        tvplus: {
+          label: 'TV+',
+          bg: '#0d1526',
+          defaultPrice: 199.00,
+          defaultCategory: 'Eğlence',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#0d1526"/>
+            <text x="17" y="25" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="800" letter-spacing="-0.5">TV</text>
+            <path d="M30 14v8M26 18h8" stroke="#facc15" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`
+        },
+        trendyolplus: {
+          label: 'Trendyol Plus',
+          bg: '#F27A1A',
+          defaultPrice: 75.00,
+          defaultCategory: 'Diğer',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#F27A1A"/>
+            <text x="18" y="25.5" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="15.5" font-weight="800" letter-spacing="-0.8">ty</text>
+            <path d="M30 11v6M27 14h6" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`
+        },
+        beinconnect: {
+          label: 'beIN Connect',
+          bg: '#4b1d70',
+          defaultPrice: 199.00,
+          defaultCategory: 'Eğlence',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#4b1d70"/>
+            <text x="20" y="23.5" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="800" letter-spacing="-0.2">beIN</text>
+            <rect x="11" y="26.5" width="18" height="2.4" rx="1.2" fill="#e879f9"/>
+          </svg>`
+        },
+        tod: {
+          label: 'TOD',
+          bg: '#09090b',
+          defaultPrice: 129.00,
+          defaultCategory: 'Eğlence',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#09090b"/>
+            <text x="20" y="25" text-anchor="middle" fill="#22d3ee" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="900" letter-spacing="0.4">TOD</text>
+          </svg>`
+        },
+        tabii: {
+          label: 'Tabii',
+          bg: '#003B3A',
+          defaultPrice: 99.00,
+          defaultCategory: 'Eğlence',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <rect width="40" height="40" fill="#003B3A"/>
+            <text x="20" y="24.5" text-anchor="middle" fill="#00E07A" font-family="-apple-system, sans-serif" font-size="12" font-weight="800" letter-spacing="-0.3">tabii</text>
+          </svg>`
+        },
+        disney: {
+          label: 'Disney+',
+          bg: '#113ccf',
+          defaultPrice: 249.90,
+          defaultCategory: 'Eğlence',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <defs><linearGradient id="dsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b2161"/><stop offset="100%" stop-color="#113ccf"/></linearGradient></defs>
+            <rect width="40" height="40" fill="url(#dsg)"/>
+            <path d="M9 17.5c4.8-5.5 14.5-6.2 19.5-1" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <text x="17" y="26.5" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="15" font-weight="700">D</text>
+            <path d="M27.5 18.5v7M24 22h7" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`
+        },
+        hbomax: {
+          label: 'HBO Max',
+          bg: '#4c1d95',
+          defaultPrice: 199.90,
+          defaultCategory: 'Eğlence',
+          svg: `<svg viewBox="0 0 40 40" width="100%" height="100%">
+            <defs><linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1a0b3b"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient></defs>
+            <rect width="40" height="40" fill="url(#hbg)"/>
+            <text x="20" y="24.5" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="12" font-weight="800" letter-spacing="-0.2">max</text>
+          </svg>`
+        }
+      };
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      function getDefaultSubs() {
+        const y = today.getFullYear();
+        const m = today.getMonth();
+        return [
+          { id: 'sub-notion', name: 'Notion', price: 349.00, cycle: 'monthly', day: 2, month: m, category: 'Üretkenlik', iconKey: 'notion', color: '#111113', reminder: 1, notes: 'Plus planı', paidPeriods: {} },
+          { id: 'sub-google', name: 'Google One', price: 84.99, cycle: 'monthly', day: 6, month: m, category: 'Bulut', iconKey: 'googleone', color: '#2563eb', reminder: 1, notes: 'Basic 100 GB', paidPeriods: {} },
+          { id: 'sub-spotify', name: 'Spotify', price: 115.00, cycle: 'monthly', day: 18, month: m, category: 'Eğlence', iconKey: 'spotify', color: '#16a34a', reminder: 1, notes: 'Bireysel', paidPeriods: {} },
+          { id: 'sub-figma', name: 'Figma', price: 499.00, cycle: 'monthly', day: 21, month: m, category: 'Tasarım', iconKey: 'figma', color: '#9333ea', reminder: 3, notes: 'Professional', paidPeriods: {} },
+          { id: 'sub-dropbox', name: 'Dropbox', price: 389.00, cycle: 'monthly', day: 24, month: m, category: 'Bulut', iconKey: 'dropbox', color: '#2563eb', reminder: 1, notes: 'Yedekleme planı', paidPeriods: {} },
+          { id: 'sub-netflix', name: 'Netflix', price: 259.99, cycle: 'monthly', day: 28, month: m, category: 'Eğlence', iconKey: 'netflix', color: '#dc2626', reminder: 1, notes: 'Temel', paidPeriods: {} }
+        ];
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.subs)) {
+              return {
+                subs: parsed.subs,
+                currency: CURRENCIES[parsed.currency] ? parsed.currency : 'TRY',
+                sortBy: parsed.sortBy || 'date',
+                theme: ['system', 'light', 'dark'].includes(parsed.theme) ? parsed.theme : 'light'
+              };
+            }
+          }
+        } catch (err) {
+          // ignore storage errors in restricted environments
+        }
+        return {
+          subs: getDefaultSubs(),
+          currency: 'TRY',
+          sortBy: 'date',
+          theme: 'light'
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            subs: state.subs,
+            currency: state.currency,
+            sortBy: state.sortBy,
+            theme: state.theme
+          }));
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      let state = loadState();
+      let viewYear = today.getFullYear();
+      let viewMonth = today.getMonth();
+      let isFlipping = false;
+      let deferredPrompt = null;
+      let selectedCustomColor = CUSTOM_COLORS[0];
+      let activeDayForAdd = null;
+
+      // DOM Refs
+      const elHeroAmount = document.getElementById('hero-amount');
+      const elHeroSubtitle = document.getElementById('hero-subtitle');
+      const elJumpToday = document.getElementById('btn-jump-today');
+      const elCalSheet = document.getElementById('calendar-sheet');
+      const elCalUnder = document.getElementById('calendar-under');
+      const elCurlOverlay = document.getElementById('curl-overlay');
+      const elCalTitle = document.getElementById('cal-month-title');
+      const elCalGrid = document.getElementById('cal-grid');
+      const elSubList = document.getElementById('sub-list');
+      const elSortSelect = document.getElementById('sort-select');
+      const elToast = document.getElementById('toast');
+
+      function initSpiralRings() {
+        const container = document.getElementById('spiral-binding');
+        container.innerHTML = '';
+        for (let i = 0; i < 12; i++) {
+          const unit = document.createElement('div');
+          unit.className = 'spiral-unit';
+          unit.innerHTML = '<div class="spiral-wire"></div><div class="spiral-hole"></div>';
+          container.appendChild(unit);
+        }
+      }
+
+      const moneyFormatters = {};
+      function formatMoney(amount) {
+        const code = state.currency;
+        const cfg = CURRENCIES[code] || CURRENCIES.TRY;
+        try {
+          if (!moneyFormatters[code]) {
+            moneyFormatters[code] = new Intl.NumberFormat(cfg.locale, {
+              style: 'currency',
+              currency: code,
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            });
+          }
+          return moneyFormatters[code].format(amount);
+        } catch (e) {
+          return cfg.symbol + Number(amount).toFixed(2);
+        }
+      }
+
+      function periodKey(y, m) {
+        return `${y}-${String(m + 1).padStart(2, '0')}`;
+      }
+
+      function daysInMonth(y, m) {
+        return new Date(y, m + 1, 0).getDate();
+      }
+
+      function getSubDateInMonth(sub, y, m) {
+        if (sub.cycle === 'yearly' && Number(sub.month) !== m) {
+          return null;
+        }
+        const maxD = daysInMonth(y, m);
+        const clampedDay = Math.min(Math.max(1, Number(sub.day) || 1), maxD);
+        return new Date(y, m, clampedDay);
+      }
+
+      function isSubPaid(sub, y, m) {
+        return Boolean(sub.paidPeriods && sub.paidPeriods[periodKey(y, m)]);
+      }
+
+      function renderBrandIcon(sub) {
+        if (sub.iconKey && BRAND_ICONS[sub.iconKey]) {
+          return BRAND_ICONS[sub.iconKey].svg;
+        }
+        const bg = sub.color || '#111113';
+        const initials = (sub.name || '?').trim().slice(0, 2).toUpperCase();
+        return `<svg viewBox="0 0 40 40" width="100%" height="100%">
+          <rect width="40" height="40" fill="${bg}"/>
+          <text x="20" y="25" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="14" font-weight="700">${escapeHtml(initials)}</text>
+        </svg>`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatRelativeDate(dateObj) {
+        const diffMs = dateObj.getTime() - today.getTime();
+        const diffDays = Math.round(diffMs / 86400000);
+        const shortDate = `${dateObj.getDate()} ${MONTHS_SHORT_TR[dateObj.getMonth()]}`;
+        const dayName = DAYS_TR[dateObj.getDay()];
+
+        if (diffDays === 0) return `Bugün, ${shortDate}`;
+        if (diffDays === 1) return `Yarın, ${shortDate}`;
+        if (diffDays === -1) return `Dün, ${shortDate}`;
+        return `${dayName}, ${shortDate}`;
+      }
+
+      function getMonthSubs(y, m) {
+        const items = [];
+        for (const sub of state.subs) {
+          const dt = getSubDateInMonth(sub, y, m);
+          if (dt) {
+            items.push({ sub, date: dt, paid: isSubPaid(sub, y, m) });
+          }
+        }
+        return items;
+      }
+
+      function buildCalendarGridHtml(y, m) {
+        const firstDay = new Date(y, m, 1);
+        // Monday=0 .. Sunday=6
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const totalDays = daysInMonth(y, m);
+        const prevMonthDays = daysInMonth(y, m - 1);
+
+        const monthItems = getMonthSubs(y, m);
+        const byDay = {};
+        for (const item of monthItems) {
+          const d = item.date.getDate();
+          if (!byDay[d]) byDay[d] = [];
+          byDay[d].push(item);
+        }
+
+        const totalCells = 42;
+        let html = '';
+
+        for (let i = 0; i < totalCells; i++) {
+          let cellDay;
+          let outside = false;
+          if (i < startOffset) {
+            cellDay = prevMonthDays - startOffset + i + 1;
+            outside = true;
+          } else if (i >= startOffset + totalDays) {
+            cellDay = i - (startOffset + totalDays) + 1;
+            outside = true;
+          } else {
+            cellDay = i - startOffset + 1;
+          }
+
+          const isToday = !outside &&
+            y === today.getFullYear() &&
+            m === today.getMonth() &&
+            cellDay === today.getDate();
+
+          const subsHere = !outside ? (byDay[cellDay] || []) : [];
+
+          if (subsHere.length > 0) {
+            const primary = subsHere[0];
+            const extraCount = subsHere.length - 1;
+            const allPaid = subsHere.every(x => x.paid);
+            html += `
+              <button class="cal-cell ${isToday ? 'today' : ''}" data-day="${cellDay}" aria-label="${cellDay} ${MONTHS_TR[m]}: ${subsHere.map(x => escapeHtml(x.sub.name)).join(', ')}">
+                <div class="cal-icon-wrap ${allPaid ? 'paid' : ''}">
+                  <div class="brand-svg-box">${renderBrandIcon(primary.sub)}</div>
+                  <span class="cal-day-badge">${cellDay}</span>
+                  ${extraCount > 0 ? `<span class="cal-multi-dot">+${extraCount}</span>` : ''}
+                </div>
+              </button>`;
+          } else {
+            html += `
+              <button class="cal-cell ${outside ? 'outside' : ''} ${isToday ? 'today' : ''}" ${outside ? 'disabled' : `data-day="${cellDay}"`} aria-label="${cellDay} ${MONTHS_TR[m]}">
+                <span class="cal-day-num">${cellDay}</span>
+              </button>`;
+          }
+        }
+        return html;
+      }
+
+      function renderCalendarContent(y, m) {
+        elCalTitle.innerHTML = `${MONTHS_TR[m]} <span>${y}</span>`;
+        elCalGrid.innerHTML = buildCalendarGridHtml(y, m);
+      }
+
+      function renderHero() {
+        const isCurrentMonth = (viewYear === today.getFullYear() && viewMonth === today.getMonth());
+        const isPastMonth = (viewYear < today.getFullYear()) || (viewYear === today.getFullYear() && viewMonth < today.getMonth());
+
+        const monthItems = getMonthSubs(viewYear, viewMonth);
+        let amount = 0;
+
+        if (isCurrentMonth) {
+          for (const item of monthItems) {
+            if (!item.paid && item.date.getTime() >= today.getTime()) {
+              amount += Number(item.sub.price) || 0;
+            }
+          }
+          elHeroSubtitle.textContent = 'Bu ay kalan';
+        } else if (isPastMonth) {
+          for (const item of monthItems) {
+            amount += Number(item.sub.price) || 0;
+          }
+          elHeroSubtitle.textContent = `${MONTHS_TR[viewMonth]} ayında ödendi`;
+        } else {
+          for (const item of monthItems) {
+            amount += Number(item.sub.price) || 0;
+          }
+          elHeroSubtitle.textContent = `${MONTHS_TR[viewMonth]} ayında ödenecek`;
+        }
+
+        elHeroAmount.textContent = formatMoney(amount);
+        elJumpToday.classList.toggle('visible', !isCurrentMonth);
+      }
+
+      function renderList() {
+        const isCurrentMonth = (viewYear === today.getFullYear() && viewMonth === today.getMonth());
+        const monthItems = getMonthSubs(viewYear, viewMonth);
+
+        let list = [...monthItems];
+        // Sort logic
+        switch (state.sortBy) {
+          case 'price_desc':
+            list.sort((a, b) => Number(b.sub.price) - Number(a.sub.price));
+            break;
+          case 'price_asc':
+            list.sort((a, b) => Number(a.sub.price) - Number(b.sub.price));
+            break;
+          case 'name':
+            list.sort((a, b) => a.sub.name.localeCompare(b.sub.name, 'tr'));
+            break;
+          case 'date':
+          default:
+            if (isCurrentMonth) {
+              // Upcoming first, then past dates of this month at bottom
+              list.sort((a, b) => {
+                const aPast = a.date.getTime() < today.getTime() || a.paid;
+                const bPast = b.date.getTime() < today.getTime() || b.paid;
+                if (aPast !== bPast) return aPast ? 1 : -1;
+                return a.date.getTime() - b.date.getTime();
+              });
+            } else {
+              list.sort((a, b) => a.date.getTime() - b.date.getTime());
+            }
+            break;
+        }
+
+        if (list.length === 0) {
+          elSubList.innerHTML = `
+            <div class="empty-state">
+              <div>${MONTHS_TR[viewMonth]} ayında kayıtlı abonelik yok.</div>
+              <button type="button" id="btn-empty-add">Yeni abonelik ekle</button>
+            </div>`;
+          const emptyBtn = document.getElementById('btn-empty-add');
+          if (emptyBtn) emptyBtn.addEventListener('click', () => openFormModal());
+          return;
+        }
+
+        elSubList.innerHTML = list.map(item => {
+          const { sub, date, paid } = item;
+          const isPast = date.getTime() < today.getTime();
+          return `
+            <button class="sub-row ${(paid || (isCurrentMonth && isPast)) ? 'is-paid' : ''}" data-sub-id="${escapeHtml(sub.id)}">
+              <div class="sub-row-icon">${renderBrandIcon(sub)}</div>
+              <div class="sub-row-meta">
+                <div class="sub-row-name">
+                  <span>${escapeHtml(sub.name)}</span>
+                  ${sub.cycle === 'yearly' ? '<span class="cycle-pill">Yıllık</span>' : ''}
+                  ${paid ? '<span class="paid-pill">Ödendi</span>' : ''}
+                </div>
+                <div class="sub-row-date">${formatRelativeDate(date)}</div>
+              </div>
+              <div class="sub-row-price">${formatMoney(Number(sub.price) || 0)}</div>
+            </button>`;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderHero();
+        renderCalendarContent(viewYear, viewMonth);
+        renderList();
+        elSortSelect.value = state.sortBy;
+      }
+
+      function animateMonthChange(delta) {
+        if (isFlipping) return;
+        isFlipping = true;
+
+        const targetDate = new Date(viewYear, viewMonth + delta, 1);
+        const nextY = targetDate.getFullYear();
+        const nextM = targetDate.getMonth();
+
+        // Subtle bump on hero amount
+        elHeroAmount.classList.add('bump');
+
+        // Prepare under sheet with next month preview
+        elCalUnder.innerHTML = `
+          <div class="cal-header">
+            <div class="cal-month-title">${MONTHS_TR[nextM]} <span>${nextY}</span></div>
+            <div class="cal-nav">
+              <span class="cal-nav-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></span>
+              <span class="cal-nav-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg></span>
+            </div>
+          </div>
+          <div class="cal-weekdays">
+            <div class="cal-weekday">Pzt</div><div class="cal-weekday">Sal</div><div class="cal-weekday">Çar</div>
+            <div class="cal-weekday">Per</div><div class="cal-weekday">Cum</div><div class="cal-weekday">Cmt</div><div class="cal-weekday">Paz</div>
+          </div>
+          <div class="cal-grid">${buildCalendarGridHtml(nextY, nextM)}</div>`;
+        elCalUnder.classList.add('show');
+
+        if (delta > 0) {
+          // Fast GPU curl upward, revealing next month beneath
+          elCalSheet.classList.add('anim-next');
+          elCurlOverlay.classList.add('anim-sheen');
+          setTimeout(() => {
+            requestAnimationFrame(() => {
+              viewYear = nextY;
+              viewMonth = nextM;
+              renderAll();
+              elCalSheet.classList.remove('anim-next');
+              elCurlOverlay.classList.remove('anim-sheen');
+              elCalUnder.classList.remove('show');
+              elHeroAmount.classList.remove('bump');
+              isFlipping = false;
+            });
+          }, 300);
+        } else {
+          // Fast GPU flip down to previous month
+          viewYear = nextY;
+          viewMonth = nextM;
+          renderHero();
+          renderCalendarContent(viewYear, viewMonth);
+          renderList();
+          elCalSheet.classList.add('anim-prev');
+          setTimeout(() => {
+            requestAnimationFrame(() => {
+              elCalSheet.classList.remove('anim-prev');
+              elCalUnder.classList.remove('show');
+              elHeroAmount.classList.remove('bump');
+              isFlipping = false;
+            });
+          }, 320);
+        }
+      }
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        elToast.textContent = msg;
+        elToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => elToast.classList.remove('show'), 2200);
+      }
+
+      // Modal helpers
+      function syncBodyLock() {
+        const anyOpen = Boolean(document.querySelector('.modal-backdrop.open'));
+        document.body.classList.toggle('modal-open', anyOpen);
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('open');
+        syncBodyLock();
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('open');
+        syncBodyLock();
+      }
+
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', e => {
+          if (e.target === backdrop) {
+            backdrop.classList.remove('open');
+            syncBodyLock();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+
+      // Populate form selectors
+      function initFormUI() {
+        const monthSel = document.getElementById('field-month');
+        monthSel.innerHTML = MONTHS_TR.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+
+        const presetStrip = document.getElementById('preset-strip');
+        presetStrip.innerHTML = Object.entries(BRAND_ICONS).map(([key, item]) => `
+          <button type="button" class="preset-chip" data-preset="${key}">
+            <div class="preset-chip-icon">${item.svg}</div>
+            <span class="preset-chip-label">${item.label}</span>
+          </button>
+        `).join('');
+
+        presetStrip.addEventListener('click', e => {
+          const chip = e.target.closest('[data-preset]');
+          if (!chip) return;
+          const key = chip.dataset.preset;
+          const preset = BRAND_ICONS[key];
+          document.getElementById('field-icon-key').value = key;
+          document.getElementById('field-name').value = preset.label;
+          if (!document.getElementById('field-id').value) {
+            const cat = PLAN_CATALOG[key];
+            if (cat && cat.plans && cat.plans.length > 0) {
+              const matching = cat.plans.filter(p => p.currency === state.currency && p.price > 0);
+              const preferred = (matching.length > 0
+                ? matching.reduce((min, p) => p.price < min.price ? p : min, matching[0])
+                : cat.plans[0]);
+              document.getElementById('field-price').value = preferred.price.toFixed(2);
+              document.getElementById('field-cycle').value = preferred.cycle;
+              document.getElementById('field-notes').value = preferred.name;
+              toggleMonthField();
+            } else {
+              document.getElementById('field-price').value = preset.defaultPrice.toFixed(2);
+            }
+          }
+          document.getElementById('field-category').value = preset.defaultCategory;
+          updatePresetSelection(key);
+        });
+
+        const colorDots = document.getElementById('color-dots');
+        colorDots.innerHTML = CUSTOM_COLORS.map(c => `
+          <button type="button" class="color-dot" data-color="${c}" style="background:${c};" aria-label="Renk ${c}"></button>
+        `).join('');
+        colorDots.addEventListener('click', e => {
+          const dot = e.target.closest('[data-color]');
+          if (!dot) return;
+          selectedCustomColor = dot.dataset.color;
+          document.getElementById('field-icon-key').value = 'custom';
+          updatePresetSelection('custom');
+          updateColorSelection();
+        });
+
+        document.getElementById('field-cycle').addEventListener('change', toggleMonthField);
+      }
+
+      function toggleMonthField() {
+        const isYearly = document.getElementById('field-cycle').value === 'yearly';
+        document.getElementById('group-month').style.opacity = isYearly ? '1' : '0.45';
+        document.getElementById('field-month').disabled = !isYearly;
+      }
+
+      function formatPlanPrice(plan) {
+        const sym = plan.currency === 'USD' ? '$' : plan.currency === 'EUR' ? '€' : '₺';
+        const val = Number(plan.price);
+        const formatted = val % 1 === 0 ? val.toLocaleString('tr-TR') : val.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return `${sym}${formatted}`;
+      }
+
+      function renderPlanPicker(key) {
+        const box = document.getElementById('plan-picker');
+        const chipsEl = document.getElementById('plan-chips');
+        const titleEl = document.getElementById('plan-picker-title');
+        const linkEl = document.getElementById('plan-source-link');
+        const entry = PLAN_CATALOG[key];
+
+        if (!entry || !entry.plans || entry.plans.length === 0) {
+          box.classList.remove('visible');
+          chipsEl.innerHTML = '';
+          return;
+        }
+
+        const brandLabel = BRAND_ICONS[key] ? BRAND_ICONS[key].label : '';
+        titleEl.textContent = `${brandLabel} — Güncel plan fiyatları`;
+        const currentPrice = parseFloat(document.getElementById('field-price').value);
+        const currentCycle = document.getElementById('field-cycle').value;
+
+        chipsEl.innerHTML = entry.plans.map((plan, idx) => {
+          const isMatch = !isNaN(currentPrice) && Math.abs(currentPrice - plan.price) < 0.01 && currentCycle === plan.cycle;
+          return `<button type="button" class="plan-chip ${isMatch ? 'active' : ''}" data-plan-key="${key}" data-plan-idx="${idx}">
+            <span>${escapeHtml(plan.name)}</span>
+            <span class="plan-chip-price">${formatPlanPrice(plan)}</span>
+          </button>`;
+        }).join('');
+
+        if (entry.source) {
+          linkEl.href = entry.source;
+          linkEl.style.display = 'inline-block';
+        } else {
+          linkEl.style.display = 'none';
+        }
+        box.classList.add('visible');
+      }
+
+      document.getElementById('plan-chips').addEventListener('click', e => {
+        const chip = e.target.closest('[data-plan-idx]');
+        if (!chip) return;
+        const key = chip.dataset.planKey;
+        const idx = parseInt(chip.dataset.planIdx, 10);
+        const entry = PLAN_CATALOG[key];
+        if (!entry || !entry.plans[idx]) return;
+        const plan = entry.plans[idx];
+
+        document.getElementById('field-price').value = plan.price.toFixed(2);
+        document.getElementById('field-cycle').value = plan.cycle;
+        toggleMonthField();
+        const notesEl = document.getElementById('field-notes');
+        notesEl.value = plan.name;
+
+        document.querySelectorAll('.plan-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+
+        if (plan.currency !== state.currency) {
+          showToast(`${plan.name}: ${formatPlanPrice(plan)} (${plan.currency}) — tutarı kurunuza göre düzenleyebilirsiniz`);
+        } else {
+          showToast(`${plan.name} seçildi (${formatPlanPrice(plan)})`);
+        }
+      });
+
+      function updatePresetSelection(key) {
+        document.querySelectorAll('.preset-chip').forEach(ch => {
+          ch.classList.toggle('active', ch.dataset.preset === key);
+        });
+        renderPlanPicker(key);
+      }
+
+      function updateColorSelection() {
+        document.querySelectorAll('.color-dot').forEach(d => {
+          d.classList.toggle('active', d.dataset.color === selectedCustomColor);
+        });
+      }
+
+      function openFormModal(sub = null, presetDay = null) {
+        const isEdit = Boolean(sub);
+        document.getElementById('form-modal-title').textContent = isEdit ? 'Aboneliği Düzenle' : 'Abonelik Ekle';
+        document.getElementById('edit-extra-actions').style.display = isEdit ? 'flex' : 'none';
+        document.getElementById('btn-save-sub').textContent = isEdit ? 'Değişiklikleri Kaydet' : 'Aboneliği Ekle';
+
+        if (isEdit) {
+          document.getElementById('field-id').value = sub.id;
+          document.getElementById('field-name').value = sub.name;
+          document.getElementById('field-price').value = Number(sub.price).toFixed(2);
+          document.getElementById('field-cycle').value = sub.cycle || 'monthly';
+          document.getElementById('field-day').value = sub.day;
+          document.getElementById('field-month').value = Number(sub.month ?? viewMonth);
+          document.getElementById('field-category').value = sub.category || 'Diğer';
+          document.getElementById('field-reminder').value = String(sub.reminder ?? 1);
+          document.getElementById('field-notes').value = sub.notes || '';
+          document.getElementById('field-icon-key').value = sub.iconKey || 'custom';
+          selectedCustomColor = sub.color || CUSTOM_COLORS[0];
+
+          const paid = isSubPaid(sub, viewYear, viewMonth);
+          document.getElementById('btn-toggle-paid').textContent = paid ? 'Ödenmedi yap' : 'Ödendi işaretle';
+        } else {
+          document.getElementById('field-id').value = '';
+          document.getElementById('field-name').value = '';
+          document.getElementById('field-price').value = '';
+          document.getElementById('field-cycle').value = 'monthly';
+          document.getElementById('field-day').value = presetDay || today.getDate();
+          document.getElementById('field-month').value = viewMonth;
+          document.getElementById('field-category').value = 'Eğlence';
+          document.getElementById('field-reminder').value = '1';
+          document.getElementById('field-notes').value = '';
+          document.getElementById('field-icon-key').value = 'custom';
+          selectedCustomColor = CUSTOM_COLORS[Math.floor(Math.random() * CUSTOM_COLORS.length)];
+        }
+
+        updatePresetSelection(document.getElementById('field-icon-key').value);
+        updateColorSelection();
+        toggleMonthField();
+        requestAnimationFrame(() => openModal('modal-form'));
+      }
+
+      document.getElementById('sub-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('field-id').value;
+        const name = document.getElementById('field-name').value.trim();
+        const price = parseFloat(document.getElementById('field-price').value);
+        const cycle = document.getElementById('field-cycle').value;
+        const day = Math.min(31, Math.max(1, parseInt(document.getElementById('field-day').value, 10) || 1));
+        const month = parseInt(document.getElementById('field-month').value, 10) || 0;
+        const category = document.getElementById('field-category').value;
+        const reminder = parseInt(document.getElementById('field-reminder').value, 10) || 0;
+        const notes = document.getElementById('field-notes').value.trim();
+        const iconKey = document.getElementById('field-icon-key').value;
+
+        if (!name || isNaN(price) || price < 0) return;
+
+        if (id) {
+          const idx = state.subs.findIndex(s => s.id === id);
+          if (idx !== -1) {
+            state.subs[idx] = {
+              ...state.subs[idx],
+              name, price, cycle, day, month, category, reminder, notes,
+              iconKey,
+              color: selectedCustomColor
+            };
+          }
+          showToast('Abonelik güncellendi');
+        } else {
+          state.subs.push({
+            id: 'sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name, price, cycle, day, month, category, reminder, notes,
+            iconKey,
+            color: selectedCustomColor,
+            paidPeriods: {}
+          });
+          showToast('Abonelik eklendi');
+        }
+
+        saveState();
+        renderAll();
+        closeModal('modal-form');
+      });
+
+      document.getElementById('btn-toggle-paid').addEventListener('click', () => {
+        const id = document.getElementById('field-id').value;
+        const sub = state.subs.find(s => s.id === id);
+        if (!sub) return;
+        if (!sub.paidPeriods) sub.paidPeriods = {};
+        const key = periodKey(viewYear, viewMonth);
+        if (sub.paidPeriods[key]) {
+          delete sub.paidPeriods[key];
+          showToast('Ödenmedi olarak işaretlendi');
+        } else {
+          sub.paidPeriods[key] = true;
+          showToast('Ödendi olarak işaretlendi');
+        }
+        saveState();
+        renderAll();
+        closeModal('modal-form');
+      });
+
+      document.getElementById('btn-delete-sub').addEventListener('click', () => {
+        const id = document.getElementById('field-id').value;
+        state.subs = state.subs.filter(s => s.id !== id);
+        saveState();
+        renderAll();
+        closeModal('modal-form');
+        showToast('Abonelik silindi');
+      });
+
+      // Day click handler
+      elCalGrid.addEventListener('click', e => {
+        const cell = e.target.closest('[data-day]');
+        if (!cell) return;
+        const dayNum = parseInt(cell.dataset.day, 10);
+        const matches = getMonthSubs(viewYear, viewMonth).filter(x => x.date.getDate() === dayNum);
+
+        if (matches.length === 0) {
+          openFormModal(null, dayNum);
+        } else if (matches.length === 1) {
+          openFormModal(matches[0].sub);
+        } else {
+          activeDayForAdd = dayNum;
+          document.getElementById('day-modal-title').textContent = `${dayNum} ${MONTHS_TR[viewMonth]} ${viewYear}`;
+          const listEl = document.getElementById('day-sheet-list');
+          listEl.innerHTML = matches.map(item => `
+            <button class="sub-row" data-day-sub-id="${escapeHtml(item.sub.id)}" style="background:var(--bg-stat);">
+              <div class="sub-row-icon">${renderBrandIcon(item.sub)}</div>
+              <div class="sub-row-meta">
+                <div class="sub-row-name">${escapeHtml(item.sub.name)}</div>
+                <div class="sub-row-date">${escapeHtml(item.sub.category || 'Diğer')}</div>
+              </div>
+              <div class="sub-row-price">${formatMoney(item.sub.price)}</div>
+            </button>
+          `).join('');
+          openModal('modal-day');
+        }
+      });
+
+      document.getElementById('day-sheet-list').addEventListener('click', e => {
+        const row = e.target.closest('[data-day-sub-id]');
+        if (!row) return;
+        const sub = state.subs.find(s => s.id === row.dataset.daySubId);
+        if (sub) {
+          closeModal('modal-day');
+          openFormModal(sub);
+        }
+      });
+
+      document.getElementById('btn-add-on-day').addEventListener('click', () => {
+        closeModal('modal-day');
+        openFormModal(null, activeDayForAdd || 1);
+      });
+
+      // List click handler
+      elSubList.addEventListener('click', e => {
+        const row = e.target.closest('[data-sub-id]');
+        if (!row) return;
+        const sub = state.subs.find(s => s.id === row.dataset.subId);
+        if (sub) openFormModal(sub);
+      });
+
+      // Sort handler
+      elSortSelect.addEventListener('change', e => {
+        state.sortBy = e.target.value;
+        saveState();
+        renderList();
+      });
+
+      // Navigation handlers
+      document.getElementById('btn-prev-month').addEventListener('click', () => animateMonthChange(-1));
+      document.getElementById('btn-next-month').addEventListener('click', () => animateMonthChange(1));
+      document.getElementById('btn-add-sub').addEventListener('click', () => openFormModal());
+
+      function jumpToToday() {
+        if (viewYear === today.getFullYear() && viewMonth === today.getMonth()) return;
+        const isLater = (viewYear > today.getFullYear()) || (viewYear === today.getFullYear() && viewMonth > today.getMonth());
+        const diff = (today.getFullYear() - viewYear) * 12 + (today.getMonth() - viewMonth);
+        if (Math.abs(diff) === 1) {
+          animateMonthChange(diff);
+        } else {
+          viewYear = today.getFullYear();
+          viewMonth = today.getMonth();
+          renderAll();
+          showToast(isLater ? 'Bu aya dönüldü' : 'Bugüne geçildi');
+        }
+      }
+
+      document.getElementById('btn-back-today').addEventListener('click', jumpToToday);
+      elJumpToday.addEventListener('click', jumpToToday);
+      elCalTitle.style.cursor = 'pointer';
+      elCalTitle.title = 'Bu aya dön';
+      elCalTitle.addEventListener('click', jumpToToday);
+
+      // Horizontal-only swipe with subtle drag feedback (vertical scroll stays untouched!)
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let dragAxis = null;
+      let isDragging = false;
+      const stage = document.getElementById('calendar-stage');
+
+      stage.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1 || isFlipping) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        dragAxis = null;
+        isDragging = true;
+      }, { passive: true });
+
+      stage.addEventListener('touchmove', e => {
+        if (!isDragging || isFlipping) return;
+        const dx = e.touches[0].clientX - touchStartX;
+        const dy = e.touches[0].clientY - touchStartY;
+
+        if (!dragAxis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+          dragAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        }
+
+        if (dragAxis === 'x') {
+          if (e.cancelable) e.preventDefault();
+          elCalSheet.classList.add('dragging');
+          const damped = Math.max(-52, Math.min(52, dx * 0.35));
+          elCalSheet.style.transform = `translate3d(${damped}px, 0, 0)`;
+        }
+      }, { passive: false });
+
+      stage.addEventListener('touchend', e => {
+        if (!isDragging) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        isDragging = false;
+
+        if (dragAxis === 'x') {
+          elCalSheet.classList.remove('dragging');
+          elCalSheet.style.transform = '';
+          if (Math.abs(dx) > 46) {
+            animateMonthChange(dx < 0 ? 1 : -1);
+          } else {
+            elCalSheet.classList.add('snap-back');
+            setTimeout(() => elCalSheet.classList.remove('snap-back'), 230);
+          }
+        }
+        dragAxis = null;
+        touchStartX = 0;
+        touchStartY = 0;
+      }, { passive: true });
+
+      stage.addEventListener('touchcancel', () => {
+        isDragging = false;
+        dragAxis = null;
+        elCalSheet.classList.remove('dragging');
+        elCalSheet.style.transform = '';
+      }, { passive: true });
+
+      // Keyboard navigation
+      document.addEventListener('keydown', e => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+        if (document.querySelector('.modal-backdrop.open')) {
+          if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+            syncBodyLock();
+          }
+          return;
+        }
+        if (e.key === 'ArrowRight') animateMonthChange(1);
+        if (e.key === 'ArrowLeft') animateMonthChange(-1);
+      });
+
+      // Info / Summary & Settings Modal
+      function renderInfoStats() {
+        let monthlyTotal = 0;
+        const catTotals = {};
+        for (const sub of state.subs) {
+          const mPrice = sub.cycle === 'yearly' ? Number(sub.price) / 12 : Number(sub.price);
+          monthlyTotal += mPrice;
+          const cat = sub.category || 'Diğer';
+          catTotals[cat] = (catTotals[cat] || 0) + mPrice;
+        }
+
+        document.getElementById('stat-monthly').textContent = formatMoney(monthlyTotal);
+        document.getElementById('stat-yearly').textContent = formatMoney(monthlyTotal * 12);
+        document.getElementById('setting-currency').value = state.currency;
+
+        const barList = document.getElementById('cat-bar-list');
+        const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+        if (entries.length === 0) {
+          barList.innerHTML = '';
+          return;
+        }
+        barList.innerHTML = entries.map(([cat, val]) => {
+          const pct = monthlyTotal > 0 ? Math.round((val / monthlyTotal) * 100) : 0;
+          return `
+            <div>
+              <div class="cat-bar-head">
+                <span>${escapeHtml(cat)}</span>
+                <span>${formatMoney(val)} / ay (${pct}%)</span>
+              </div>
+              <div class="cat-bar-track">
+                <div class="cat-bar-fill" style="width:${pct}%"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      document.getElementById('btn-info').addEventListener('click', () => {
+        renderInfoStats();
+        openModal('modal-info');
+      });
+
+      document.getElementById('setting-currency').addEventListener('change', e => {
+        state.currency = e.target.value;
+        saveState();
+        renderAll();
+        renderInfoStats();
+        showToast('Para birimi güncellendi');
+      });
+
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ currency: state.currency, subs: state.subs }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `abonelikler-${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Yedek dosyası indirildi');
+      });
+
+      document.getElementById('btn-import').addEventListener('click', () => {
+        document.getElementById('import-file').click();
+      });
+
+      document.getElementById('import-file').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (Array.isArray(data.subs)) {
+              state.subs = data.subs;
+              if (data.currency && CURRENCIES[data.currency]) state.currency = data.currency;
+              saveState();
+              renderAll();
+              renderInfoStats();
+              showToast('Veriler içe aktarıldı');
+            }
+          } catch (err) {
+            showToast('Geçersiz JSON dosyası');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      const DEMO_IDS = new Set(['sub-notion', 'sub-google', 'sub-spotify', 'sub-figma', 'sub-dropbox', 'sub-netflix']);
+
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        state.subs = getDefaultSubs();
+        saveState();
+        renderAll();
+        renderInfoStats();
+        showToast('Örnek veriler yüklendi');
+      });
+
+      document.getElementById('btn-clear-demo').addEventListener('click', () => {
+        const before = state.subs.length;
+        state.subs = state.subs.filter(sub => !DEMO_IDS.has(sub.id));
+        const removed = before - state.subs.length;
+        saveState();
+        renderAll();
+        renderInfoStats();
+        showToast(removed > 0 ? `${removed} örnek abonelik silindi` : 'Silinecek örnek veri yok');
+      });
+
+      let confirmClearAllTimer = null;
+      const btnDeleteAll = document.getElementById('btn-delete-all');
+      btnDeleteAll.addEventListener('click', () => {
+        if (btnDeleteAll.dataset.armed !== '1') {
+          btnDeleteAll.dataset.armed = '1';
+          btnDeleteAll.textContent = 'Emin misin? Tekrar dokun';
+          clearTimeout(confirmClearAllTimer);
+          confirmClearAllTimer = setTimeout(() => {
+            btnDeleteAll.dataset.armed = '0';
+            btnDeleteAll.textContent = 'Her şeyi sil';
+          }, 3000);
+          return;
+        }
+        clearTimeout(confirmClearAllTimer);
+        btnDeleteAll.dataset.armed = '0';
+        btnDeleteAll.textContent = 'Her şeyi sil';
+        state.subs = [];
+        saveState();
+        renderAll();
+        renderInfoStats();
+        showToast('Tüm abonelikler silindi');
+      });
+
+      // PWA install prompt
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('btn-pwa-install').style.display = 'block';
+      });
+
+      document.getElementById('btn-pwa-install').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById('btn-pwa-install').style.display = 'none';
+      });
+
+      // Theme management (Sistem / Açık / Karanlık)
+      const mediaDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      const metaThemeColor = document.getElementById('meta-theme-color');
+
+      function applyTheme(themePref) {
+        const resolved = themePref === 'system'
+          ? (mediaDark && mediaDark.matches ? 'dark' : 'light')
+          : themePref;
+        document.documentElement.setAttribute('data-theme', resolved);
+        if (metaThemeColor) {
+          metaThemeColor.setAttribute('content', resolved === 'dark' ? '#09090b' : '#f5f5f7');
+        }
+        const iconMoon = document.getElementById('theme-icon-moon');
+        const iconSun = document.getElementById('theme-icon-sun');
+        if (iconMoon && iconSun) {
+          iconMoon.style.display = resolved === 'dark' ? 'none' : 'block';
+          iconSun.style.display = resolved === 'dark' ? 'block' : 'none';
+        }
+        document.querySelectorAll('.theme-seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.themeChoice === themePref);
+        });
+      }
+
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        const currentResolved = document.documentElement.getAttribute('data-theme') || 'light';
+        state.theme = currentResolved === 'dark' ? 'light' : 'dark';
+        applyTheme(state.theme);
+        saveState();
+        showToast(state.theme === 'dark' ? 'Karanlık mod açıldı' : 'Aydınlık mod açıldı');
+      });
+
+      document.getElementById('theme-segment').addEventListener('click', e => {
+        const btn = e.target.closest('[data-theme-choice]');
+        if (!btn) return;
+        state.theme = btn.dataset.themeChoice;
+        applyTheme(state.theme);
+        saveState();
+        const label = state.theme === 'dark' ? 'Karanlık mod' : state.theme === 'light' ? 'Açık mod' : 'Sistem teması';
+        showToast(`${label} seçildi`);
+      });
+
+      if (mediaDark && mediaDark.addEventListener) {
+        mediaDark.addEventListener('change', () => {
+          if (state.theme === 'system') applyTheme('system');
+        });
+      }
+
+      // Initialize app
+      applyTheme(state.theme);
+      initSpiralRings();
+      initFormUI();
+      renderAll();
+    })();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

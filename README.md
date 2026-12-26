@@ -1,1 +1,16 @@
-# Turnly
+# Turnly — Abonelik Takipçisi (PWA)
+
+Spiral takvim arayüzlü, 3D sayfa çevirme animasyonlu, aydınlık/karanlık mod destekli ve tamamen çevrimdışı çalışabilen **PWA (Progressive Web App)** abonelik takip uygulaması.
+
+## Özellikler
+- Spiral halkalı aylık takvim görünümü ve yumuşak yatay kaydırmalı ay geçişi
+- Aydınlık / Karanlık / Sistem tema desteği (varsayılan: Aydınlık mod)
+- Popüler markalar için hazır SVG logolar ve Aralık 2026 güncel plan fiyatları seçicisi (Claude, ChatGPT, Gemini, ElevenLabs, Spotify, Netflix, YouTube Premium, Disney+, HBO Max, TV+, Trendyol Plus, beIN Connect, TOD, Tabii, Google One, iCloud+, Amazon Prime, Notion, Figma, Dropbox)
+- `localStorage` ile yerel veri saklama, JSON dışa/içe aktarma
+- `manifest.json` ve `sw.js` ile tam çevrimdışı PWA desteği
+
+## GitHub Pages ile Yayınlama
+1. GitHub'da yeni bir **Public** repository oluşturun (ör. `turnly`).
+2. Bu klasördeki tüm dosyaları (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `README.md`) repository içine yükleyin.
+3. **Settings → Pages** menüsünde **Source: Deploy from a branch**, **Branch: `main` / `(root)`** seçip **Save** deyin.
+4. Birkaç dakika içinde `https://<kullanici-adin>.github.io/turnly/` adresinden uygulamanız yayında olur. Telefondan açıp **Ana Ekrana Ekle** diyerek tam ekran kurabilirsiniz.
