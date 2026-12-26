@@ -10,6 +10,7 @@ Spiral takvim arayüzlü, 3D sayfa çevirme animasyonlu, aydınlık/karanlık mo
 - Ücretleri servis, kategori veya aya göre sıralayıp karşılaştıran sütun görünümü
 - Görüntülenen ay için animasyonlu, görsel olarak kaydedilebilen aylık fatura fişi (bilgi amaçlı)
 - Inter yazı tipi uygulamayla birlikte gelir (`fonts/`, SIL Open Font License 1.1)
+- Aboneliğe basınca, basılan yerde açılan küçük işlem penceresi (ödendi, düzenle, takvime ekle, sil)
 - Listeden tek dokunuşla "ödendi" işareti; işaretlenmeyen geçmiş ödemeler kalan tutarda sayılır
 - Sıradaki ödeme ana ekranın üstünde görünür (telefona bildirim gönderilmez)
 - Ödemeyi tekrar kuralı ve hatırlatmasıyla telefon takvimine (`.ics`) veya Google Takvim'e ekleme
