@@ -12,6 +12,7 @@ Spiral takvim arayüzlü, 3D sayfa çevirme animasyonlu, aydınlık/karanlık mo
 - Inter yazı tipi uygulamayla birlikte gelir (`fonts/`, SIL Open Font License 1.1)
 - Listeden tek dokunuşla "ödendi" işareti; işaretlenmeyen geçmiş ödemeler kalan tutarda sayılır
 - Sıradaki ödeme ana ekranın üstünde görünür (telefona bildirim gönderilmez)
+- Ödemeyi tekrar kuralı ve hatırlatmasıyla telefon takvimine (`.ics`) veya Google Takvim'e ekleme
 - `localStorage` ile yerel veri saklama, dosyaya yedek alma ve geri yükleme
 - `manifest.json` ve `sw.js` ile tam çevrimdışı PWA desteği
 

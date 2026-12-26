@@ -1846,6 +1846,25 @@
       box-shadow: 0 0 0 2px var(--bg-sheet) inset;
     }
 
+    .calendar-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .calendar-options:not([hidden]) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 10px;
+      margin-top: 10px;
+    }
+
+    .calendar-options .rate-note {
+      grid-column: 1 / -1;
+    }
+
     .divider {
       height: 1px;
       background: var(--border-soft);
@@ -2203,7 +2222,20 @@
             <option value="7">1 hafta önce</option>
             <option value="0">Kapalı</option>
           </select>
-          <p class="rate-note">Yaklaşan ödeme, uygulamayı açtığında ana ekranın üstünde görünür. Telefona bildirim gönderilmez.</p>
+          <p class="rate-note">Yaklaşan ödeme, uygulamayı açtığında ana ekranın üstünde görünür. Telefona bildirim gönderilmez, bildirim için ödemeyi takvimine ekle.</p>
+          <div id="calendar-export" hidden>
+            <button type="button" class="btn-secondary calendar-toggle" id="btn-calendar" aria-expanded="false" aria-controls="calendar-options">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 3v4M17 3v4M4 10h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM12 13v4M10 15h4"/>
+              </svg>
+              Takvime ekle
+            </button>
+            <div class="calendar-options" id="calendar-options" hidden>
+              <button type="button" class="btn-secondary" id="btn-calendar-file">Telefon takvimi</button>
+              <button type="button" class="btn-secondary" id="btn-calendar-google">Google Takvim</button>
+              <p class="rate-note">Telefon takvimi seçeneği bir dosya indirir, dosyayı açıp kaydet. Google Takvim seçeneği abonelik adını ve tutarını Google'a gönderir, bildirim zamanını orada seçersin.</p>
+            </div>
+          </div>
         </div>
 
         <div class="form-group" id="group-custom-color">
@@ -3743,6 +3775,8 @@
         const isEdit = Boolean(sub);
         document.getElementById('form-modal-title').textContent = isEdit ? 'Aboneliği Düzenle' : 'Abonelik Ekle';
         document.getElementById('edit-extra-actions').style.display = isEdit ? 'flex' : 'none';
+        document.getElementById('calendar-export').hidden = !isEdit;
+        showCalendarOptions(false);
         document.getElementById('btn-save-sub').textContent = isEdit ? 'Değişiklikleri Kaydet' : 'Aboneliği Ekle';
 
         if (isEdit) {
@@ -3832,6 +3866,145 @@
         if (!sub) return;
         togglePaid(sub, viewYear, viewMonth);
         closeModal('modal-form');
+      });
+
+      // Takvime ekleme
+      function showCalendarOptions(open) {
+        document.getElementById('calendar-options').hidden = !open;
+        document.getElementById('btn-calendar').setAttribute('aria-expanded', String(open));
+      }
+
+      // Formdaki güncel değerler (kaydedilmemiş olsa da)
+      function readCalendarSub() {
+        const value = id => document.getElementById(id).value;
+        return {
+          id: value('field-id'),
+          name: value('field-name').trim() || 'Abonelik',
+          price: parseFloat(value('field-price')) || 0,
+          currency: value('field-currency'),
+          cycle: value('field-cycle'),
+          day: Math.min(31, Math.max(1, parseInt(value('field-day'), 10) || 1)),
+          month: parseInt(value('field-month'), 10) || 0,
+          reminder: parseInt(value('field-reminder'), 10) || 0
+        };
+      }
+
+      function nextPaymentDate(sub, accept = () => true) {
+        for (let i = 0; i <= 24; i++) {
+          const first = new Date(today.getFullYear(), today.getMonth() + i, 1);
+          const date = getSubDateInMonth(sub, first.getFullYear(), first.getMonth());
+          if (date && date >= today && accept(date)) return date;
+        }
+        return null;
+      }
+
+      // Kısa aylarda uygulama gibi ayın son gününe düşer
+      function calendarEvents(sub) {
+        const isFeb = date => date.getMonth() === 1;
+        if (sub.cycle === 'yearly') {
+          const month = Number(sub.month);
+          const day = sub.day > daysInMonth(2027, month) ? -1 : sub.day;
+          return [{ start: nextPaymentDate(sub), rule: `FREQ=YEARLY;BYMONTH=${month + 1};BYMONTHDAY=${day}` }];
+        }
+        if (sub.day === 31) return [{ start: nextPaymentDate(sub), rule: 'FREQ=MONTHLY;BYMONTHDAY=-1' }];
+        if (sub.day < 29) return [{ start: nextPaymentDate(sub), rule: `FREQ=MONTHLY;BYMONTHDAY=${sub.day}` }];
+        return [
+          { start: nextPaymentDate(sub, date => !isFeb(date)), rule: `FREQ=MONTHLY;BYMONTH=1,3,4,5,6,7,8,9,10,11,12;BYMONTHDAY=${sub.day}` },
+          { start: nextPaymentDate(sub, isFeb), rule: 'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1' }
+        ];
+      }
+
+      function calendarText(sub) {
+        const price = formatMoney(sub.price, sub.currency).replace(/\u00a0/g, ' ');
+        return {
+          title: `${sub.name} ödemesi`,
+          details: `${price}, ${sub.cycle === 'yearly' ? 'her yıl' : 'her ay'}. Turnly'den eklendi.`
+        };
+      }
+
+      const calendarDay = date => dateKey(date).replace(/-/g, '');
+
+      function buildCalendarFile(sub) {
+        const escapeText = text => text.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+        // Satırlar en çok 75 bayt olabilir
+        const fold = line => {
+          const encoder = new TextEncoder();
+          let out = '';
+          let size = 0;
+          for (const char of line) {
+            const bytes = encoder.encode(char).length;
+            if (size + bytes > 74) {
+              out += '\r\n ';
+              size = 1;
+            }
+            out += char;
+            size += bytes;
+          }
+          return out;
+        };
+        const { title, details } = calendarText(sub);
+        const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+        const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Turnly//Abonelik Takvimi//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+        calendarEvents(sub).forEach(({ start, rule }, i) => {
+          lines.push(
+            'BEGIN:VEVENT',
+            `UID:${sub.id.replace(/[^\w-]/g, '')}-${i}@turnly`,
+            `DTSTAMP:${stamp}`,
+            `DTSTART:${calendarDay(start)}T100000`,
+            `DTEND:${calendarDay(start)}T103000`,
+            `RRULE:${rule}`,
+            `SUMMARY:${escapeText(title)}`,
+            `DESCRIPTION:${escapeText(details)}`,
+            'TRANSP:TRANSPARENT',
+            'BEGIN:VALARM',
+            'ACTION:DISPLAY',
+            `DESCRIPTION:${escapeText(title)}`,
+            `TRIGGER:${sub.reminder > 0 ? `-P${sub.reminder}D` : 'PT0S'}`,
+            'END:VALARM',
+            'END:VEVENT'
+          );
+        });
+        lines.push('END:VCALENDAR');
+        return lines.map(fold).join('\r\n') + '\r\n';
+      }
+
+      function googleCalendarUrl(sub) {
+        const { title, details } = calendarText(sub);
+        const start = nextPaymentDate(sub);
+        // Bağlantı tek etkinlik taşır: 29 ve 30'u olmayan şubatta son gün seçilir
+        const rule = sub.cycle !== 'yearly' && (sub.day === 29 || sub.day === 30)
+          ? `FREQ=MONTHLY;BYMONTHDAY=${sub.day === 29 ? '28,29' : '28,29,30'};BYSETPOS=-1`
+          : calendarEvents(sub)[0].rule;
+        return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+          action: 'TEMPLATE',
+          text: title,
+          details,
+          dates: `${calendarDay(start)}T100000/${calendarDay(start)}T103000`,
+          recur: `RRULE:${rule}`
+        });
+      }
+
+      document.getElementById('btn-calendar').addEventListener('click', () => {
+        const open = document.getElementById('calendar-options').hidden;
+        showCalendarOptions(open);
+        if (open) document.getElementById('calendar-options').scrollIntoView({ block: 'nearest' });
+      });
+
+      document.getElementById('btn-calendar-file').addEventListener('click', () => {
+        const sub = readCalendarSub();
+        const url = URL.createObjectURL(new Blob([buildCalendarFile(sub)], { type: 'text/calendar;charset=utf-8' }));
+        const a = document.createElement('a');
+        a.href = url;
+        const slug = sub.name.toLowerCase().replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/^-|-$/g, '');
+        a.download = `${slug || 'abonelik'}-odeme.ics`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        showToast('Dosya indirildi, açıp takvime kaydet');
+      });
+
+      document.getElementById('btn-calendar-google').addEventListener('click', () => {
+        window.open(googleCalendarUrl(readCalendarSub()), '_blank', 'noopener,noreferrer');
       });
 
       document.getElementById('btn-delete-sub').addEventListener('click', () => {
