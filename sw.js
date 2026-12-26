@@ -7,6 +7,7 @@ const ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
+  './logo.png',
   './fonts/inter-latin.woff2',
   './fonts/inter-latin-ext.woff2'
 ];

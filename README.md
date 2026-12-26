@@ -15,7 +15,7 @@ Spiral takvim arayüzlü, 3D sayfa çevirme animasyonlu, aydınlık/karanlık mo
 
 ## GitHub Pages ile Yayınlama
 1. GitHub'da yeni bir **Public** repository oluşturun (ör. `turnly`).
-2. Bu klasördeki tüm dosyaları (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `README.md`) ve `fonts` klasörünü repository içine yükleyin.
+2. Bu klasördeki tüm dosyaları (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `logo.png`, `README.md`) ve `fonts` klasörünü repository içine yükleyin.
 3. **Settings → Pages** menüsünde **Source: Deploy from a branch**, **Branch: `main` / `(root)`** seçip **Save** deyin.
 4. Birkaç dakika içinde `https://<kullanici-adin>.github.io/turnly/` adresinden uygulamanız yayında olur. Telefondan açıp **Ana Ekrana Ekle** diyerek tam ekran kurabilirsiniz.
 
