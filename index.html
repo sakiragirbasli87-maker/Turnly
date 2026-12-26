@@ -46,8 +46,10 @@
       --btn-danger-fg: #dc2626;
       --paid-pill-bg: #e6f7ed;
       --paid-pill-fg: #15803d;
-      --spiral-wire-bg: linear-gradient(90deg, #b8bcc4 0%, #f5f6f8 38%, #cfd3da 68%, #7f848d 100%);
-      --spiral-hole-bg: radial-gradient(circle at 40% 35%, #52525b 0%, #18181b 75%);
+      --wire-edge: #7f848d;
+      --wire-body: #c9cdd4;
+      --wire-shine: #ffffff;
+      --wire-hole: #18181b;
       --curl-sheen-bg: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(255,255,255,0.65) 78%, rgba(0,0,0,0.09) 100%);
       --shadow-shell: 0 16px 40px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.04);
       --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.03);
@@ -86,8 +88,10 @@
       --btn-danger-fg: #f87171;
       --paid-pill-bg: rgba(22, 163, 74, 0.18);
       --paid-pill-fg: #4ade80;
-      --spiral-wire-bg: linear-gradient(90deg, #52525b 0%, #d4d4d8 38%, #71717a 68%, #27272a 100%);
-      --spiral-hole-bg: radial-gradient(circle at 40% 35%, #27272a 0%, #09090b 75%);
+      --wire-edge: #3f3f46;
+      --wire-body: #8e8e96;
+      --wire-shine: #ececef;
+      --wire-hole: #050506;
       --curl-sheen-bg: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(255,255,255,0.16) 76%, rgba(0,0,0,0.35) 100%);
       --shadow-shell: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
       --shadow-card: 0 14px 32px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
@@ -269,7 +273,7 @@
       position: relative;
       margin: 0 auto 26px;
       width: 100%;
-      padding-top: 14px;
+      padding-top: 20px;
       perspective: 1000px;
       touch-action: pan-y;
       user-select: none;
@@ -277,52 +281,41 @@
       overflow-anchor: none;
     }
 
-    /* Metallic Spiral Coils */
+    /* Metal tel halkalar: arka katman kağıdın arkasında, ön katman önünde durur */
     .spiral-binding {
       position: absolute;
       top: 0;
       left: 20px;
       right: 20px;
-      height: 28px;
+      height: 36px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      z-index: 25;
       pointer-events: none;
     }
 
-    .spiral-unit {
-      position: relative;
-      width: 12px;
-      height: 26px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .spiral-wire {
-      width: 5.5px;
-      height: 22px;
-      border-radius: 99px;
-      background: var(--spiral-wire-bg);
-      box-shadow:
-        1px 2px 3px rgba(0, 0, 0, 0.2),
-        inset 0 1px 1px rgba(255, 255, 255, 0.9);
-      position: relative;
-      z-index: 2;
-      transform: rotate(-3deg);
-    }
-
-    .spiral-hole {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--spiral-hole-bg);
-      position: absolute;
-      bottom: 1px;
+    .spiral-back {
       z-index: 1;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
     }
+
+    .spiral-front {
+      z-index: 25;
+    }
+
+    .spiral-binding svg {
+      display: block;
+      width: 20px;
+      height: 36px;
+      overflow: visible;
+      fill: none;
+    }
+
+    .spiral-hole { fill: var(--wire-hole); }
+    .spiral-cast { stroke: rgba(0, 0, 0, 0.16); stroke-width: 4; }
+    .spiral-edge { stroke: var(--wire-edge); stroke-width: 4.4; }
+    .spiral-body { stroke: var(--wire-body); stroke-width: 3.2; }
+    .spiral-shine { stroke: var(--wire-shine); stroke-width: 1.1; }
+    .spiral-back .spiral-shine { opacity: 0.55; }
+    .spiral-lip { fill: var(--wire-hole); }
 
     /* Stacked Paper Back Layers */
     .paper-stack {
@@ -1079,6 +1072,13 @@
     }
 
     /* Info / Stats Modal */
+    .stat-card-extra {
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
     .stat-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1411,7 +1411,8 @@
 
     <!-- Spiral-Bound Desk Calendar -->
     <section class="calendar-stage" id="calendar-stage" aria-label="Abonelik takvimi">
-      <div class="spiral-binding" id="spiral-binding" aria-hidden="true"></div>
+      <div class="spiral-binding spiral-back" id="spiral-back" aria-hidden="true"></div>
+      <div class="spiral-binding spiral-front" id="spiral-front" aria-hidden="true"></div>
       <div class="paper-stack">
         <div class="calendar-viewport" id="calendar-viewport">
           <!-- Underlying Sheet shown during flip -->
@@ -1509,10 +1510,32 @@
             <input class="form-input" id="field-price" type="number" step="0.01" min="0" placeholder="0.00" required>
           </div>
           <div class="form-group">
+            <label class="form-label" for="field-currency">Para birimi</label>
+            <select class="form-select" id="field-currency">
+              <option value="TRY">₺ TRY</option>
+              <option value="USD">$ USD</option>
+              <option value="EUR">€ EUR</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
             <label class="form-label" for="field-cycle">Döngü</label>
             <select class="form-select" id="field-cycle">
               <option value="monthly">Aylık</option>
               <option value="yearly">Yıllık</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="field-category">Kategori</label>
+            <select class="form-select" id="field-category">
+              <option value="Eğlence">Eğlence</option>
+              <option value="Üretkenlik">Üretkenlik</option>
+              <option value="Bulut">Bulut</option>
+              <option value="Tasarım">Tasarım</option>
+              <option value="Yapay Zeka">Yapay Zeka</option>
+              <option value="Diğer">Diğer</option>
             </select>
           </div>
         </div>
@@ -1528,27 +1551,14 @@
           </div>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" for="field-category">Kategori</label>
-            <select class="form-select" id="field-category">
-              <option value="Eğlence">Eğlence</option>
-              <option value="Üretkenlik">Üretkenlik</option>
-              <option value="Bulut">Bulut</option>
-              <option value="Tasarım">Tasarım</option>
-              <option value="Yapay Zeka">Yapay Zeka</option>
-              <option value="Diğer">Diğer</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="field-reminder">Hatırlatma</label>
-            <select class="form-select" id="field-reminder">
-              <option value="1">1 gün önce</option>
-              <option value="3">3 gün önce</option>
-              <option value="7">1 hafta önce</option>
-              <option value="0">Kapalı</option>
-            </select>
-          </div>
+        <div class="form-group">
+          <label class="form-label" for="field-reminder">Hatırlatma</label>
+          <select class="form-select" id="field-reminder">
+            <option value="1">1 gün önce</option>
+            <option value="3">3 gün önce</option>
+            <option value="7">1 hafta önce</option>
+            <option value="0">Kapalı</option>
+          </select>
         </div>
 
         <div class="form-group" id="group-custom-color">
@@ -1623,7 +1633,7 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="setting-currency">Para birimi</label>
+        <label class="form-label" for="setting-currency">Varsayılan para birimi</label>
         <select class="form-select" id="setting-currency">
           <option value="TRY">₺ — Türk Lirası (TRY)</option>
           <option value="USD">$ — ABD Doları (USD)</option>
@@ -2080,14 +2090,22 @@
       function getDefaultSubs() {
         const y = today.getFullYear();
         const m = today.getMonth();
-        return [
+        return withCurrency([
           { id: 'sub-notion', name: 'Notion', price: 349.00, cycle: 'monthly', day: 2, month: m, category: 'Üretkenlik', iconKey: 'notion', color: '#111113', reminder: 1, notes: 'Plus planı', paidPeriods: {} },
           { id: 'sub-google', name: 'Google One', price: 84.99, cycle: 'monthly', day: 6, month: m, category: 'Bulut', iconKey: 'googleone', color: '#2563eb', reminder: 1, notes: 'Basic 100 GB', paidPeriods: {} },
           { id: 'sub-spotify', name: 'Spotify', price: 115.00, cycle: 'monthly', day: 18, month: m, category: 'Eğlence', iconKey: 'spotify', color: '#16a34a', reminder: 1, notes: 'Bireysel', paidPeriods: {} },
           { id: 'sub-figma', name: 'Figma', price: 499.00, cycle: 'monthly', day: 21, month: m, category: 'Tasarım', iconKey: 'figma', color: '#9333ea', reminder: 3, notes: 'Professional', paidPeriods: {} },
           { id: 'sub-dropbox', name: 'Dropbox', price: 389.00, cycle: 'monthly', day: 24, month: m, category: 'Bulut', iconKey: 'dropbox', color: '#2563eb', reminder: 1, notes: 'Yedekleme planı', paidPeriods: {} },
           { id: 'sub-netflix', name: 'Netflix', price: 259.99, cycle: 'monthly', day: 28, month: m, category: 'Eğlence', iconKey: 'netflix', color: '#dc2626', reminder: 1, notes: 'Temel', paidPeriods: {} }
-        ];
+        ], 'TRY');
+      }
+
+      // Para birimi alanı olmayan eski kayıtlar, o günkü genel ayarı devralır
+      function withCurrency(subs, fallback) {
+        return subs.map(sub => ({
+          ...sub,
+          currency: CURRENCIES[sub.currency] ? sub.currency : fallback
+        }));
       }
 
       function loadState() {
@@ -2096,9 +2114,10 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed.subs)) {
+              const currency = CURRENCIES[parsed.currency] ? parsed.currency : 'TRY';
               return {
-                subs: parsed.subs,
-                currency: CURRENCIES[parsed.currency] ? parsed.currency : 'TRY',
+                subs: withCurrency(parsed.subs, currency),
+                currency,
                 sortBy: parsed.sortBy || 'date',
                 theme: ['system', 'light', 'dark'].includes(parsed.theme) ? parsed.theme : 'light'
               };
@@ -2150,19 +2169,26 @@
       const elToast = document.getElementById('toast');
 
       function initSpiralRings() {
-        const container = document.getElementById('spiral-binding');
-        container.innerHTML = '';
-        for (let i = 0; i < 12; i++) {
-          const unit = document.createElement('div');
-          unit.className = 'spiral-unit';
-          unit.innerHTML = '<div class="spiral-wire"></div><div class="spiral-hole"></div>';
-          container.appendChild(unit);
-        }
+        // Delikten çıkan ön bacak tepeye kadar; tepeden sonrası kağıdın arkasına iner
+        const frontPath = 'M8 28.5C6.6 20 5.6 3 11 3';
+        const backPath = `${frontPath}C16 3 15.4 14 14.6 27`;
+        const wire = d => `
+          <path class="spiral-edge" d="${d}"/>
+          <path class="spiral-body" d="${d}"/>
+          <path class="spiral-shine" d="${d}" transform="translate(-0.5 -0.3)"/>`;
+        const back = `<svg viewBox="0 0 20 36">${wire(backPath)}</svg>`;
+        const front = `<svg viewBox="0 0 20 36">
+          <circle class="spiral-hole" cx="8" cy="28" r="4.6"/>
+          <path class="spiral-cast" d="M8.6 21L9.6 27.5"/>
+          ${wire(frontPath)}
+          <path class="spiral-lip" d="M3.6 26.6A4.6 4.6 0 1 0 12.4 26.6Q8 29 3.6 26.6Z"/>
+        </svg>`;
+        document.getElementById('spiral-back').innerHTML = back.repeat(12);
+        document.getElementById('spiral-front').innerHTML = front.repeat(12);
       }
 
       const moneyFormatters = {};
-      function formatMoney(amount) {
-        const code = state.currency;
+      function formatMoney(amount, code = state.currency) {
         const cfg = CURRENCIES[code] || CURRENCIES.TRY;
         try {
           if (!moneyFormatters[code]) {
@@ -2177,6 +2203,30 @@
         } catch (e) {
           return cfg.symbol + Number(amount).toFixed(2);
         }
+      }
+
+      // Farklı para birimleri kur bilinmeden toplanamaz; her biri ayrı tutulur
+      function addTo(totals, code, amount) {
+        totals[code] = (totals[code] || 0) + (Number(amount) || 0);
+      }
+
+      // Varsayılan para birimi (tutarı varsa) önde; diğerleri ek olarak döner
+      function splitTotals(totals) {
+        const codes = Object.keys(CURRENCIES).filter(c => totals[c] > 0);
+        const main = codes.includes(state.currency) || codes.length === 0 ? state.currency : codes[0];
+        return {
+          main: formatMoney(totals[main] || 0, main),
+          extra: codes.filter(c => c !== main).map(c => `+ ${formatMoney(totals[c], c)}`).join(' ')
+        };
+      }
+
+      function comparePrice(a, b, dir) {
+        if (a.currency !== b.currency) {
+          if (a.currency === state.currency) return -1;
+          if (b.currency === state.currency) return 1;
+          return a.currency.localeCompare(b.currency);
+        }
+        return (Number(a.price) - Number(b.price)) * dir;
       }
 
       function periodKey(y, m) {
@@ -2313,28 +2363,31 @@
         const isPastMonth = (viewYear < today.getFullYear()) || (viewYear === today.getFullYear() && viewMonth < today.getMonth());
 
         const monthItems = getMonthSubs(viewYear, viewMonth);
-        let amount = 0;
+        const totals = {};
+        let label;
 
         if (isCurrentMonth) {
           for (const item of monthItems) {
             if (!item.paid && item.date.getTime() >= today.getTime()) {
-              amount += Number(item.sub.price) || 0;
+              addTo(totals, item.sub.currency, item.sub.price);
             }
           }
-          elHeroSubtitle.textContent = 'Bu ay kalan';
+          label = 'Bu ay kalan';
         } else if (isPastMonth) {
           for (const item of monthItems) {
-            amount += Number(item.sub.price) || 0;
+            addTo(totals, item.sub.currency, item.sub.price);
           }
-          elHeroSubtitle.textContent = `${MONTHS_TR[viewMonth]} ayında ödendi`;
+          label = `${MONTHS_TR[viewMonth]} ayında ödendi`;
         } else {
           for (const item of monthItems) {
-            amount += Number(item.sub.price) || 0;
+            addTo(totals, item.sub.currency, item.sub.price);
           }
-          elHeroSubtitle.textContent = `${MONTHS_TR[viewMonth]} ayında ödenecek`;
+          label = `${MONTHS_TR[viewMonth]} ayında ödenecek`;
         }
 
-        elHeroAmount.textContent = formatMoney(amount);
+        const { main, extra } = splitTotals(totals);
+        elHeroAmount.textContent = main;
+        elHeroSubtitle.textContent = extra ? `${extra} · ${label}` : label;
         elJumpToday.classList.toggle('visible', !isCurrentMonth);
       }
 
@@ -2346,10 +2399,10 @@
         // Sort logic
         switch (state.sortBy) {
           case 'price_desc':
-            list.sort((a, b) => Number(b.sub.price) - Number(a.sub.price));
+            list.sort((a, b) => comparePrice(a.sub, b.sub, -1));
             break;
           case 'price_asc':
-            list.sort((a, b) => Number(a.sub.price) - Number(b.sub.price));
+            list.sort((a, b) => comparePrice(a.sub, b.sub, 1));
             break;
           case 'name':
             list.sort((a, b) => a.sub.name.localeCompare(b.sub.name, 'tr'));
@@ -2395,7 +2448,7 @@
                 </div>
                 <div class="sub-row-date">${formatRelativeDate(date)}</div>
               </div>
-              <div class="sub-row-price">${formatMoney(Number(sub.price) || 0)}</div>
+              <div class="sub-row-price">${formatMoney(Number(sub.price) || 0, sub.currency)}</div>
             </button>`;
         }).join('');
       }
@@ -2537,11 +2590,13 @@
                 ? matching.reduce((min, p) => p.price < min.price ? p : min, matching[0])
                 : cat.plans[0]);
               document.getElementById('field-price').value = preferred.price.toFixed(2);
+              document.getElementById('field-currency').value = preferred.currency;
               document.getElementById('field-cycle').value = preferred.cycle;
               document.getElementById('field-notes').value = preferred.name;
               toggleMonthField();
             } else {
               document.getElementById('field-price').value = preset.defaultPrice.toFixed(2);
+              document.getElementById('field-currency').value = 'TRY';
             }
           }
           document.getElementById('field-category').value = preset.defaultCategory;
@@ -2593,10 +2648,11 @@
         const brandLabel = BRAND_ICONS[key] ? BRAND_ICONS[key].label : '';
         titleEl.textContent = `${brandLabel} — Güncel plan fiyatları`;
         const currentPrice = parseFloat(document.getElementById('field-price').value);
+        const currentCurrency = document.getElementById('field-currency').value;
         const currentCycle = document.getElementById('field-cycle').value;
 
         chipsEl.innerHTML = entry.plans.map((plan, idx) => {
-          const isMatch = !isNaN(currentPrice) && Math.abs(currentPrice - plan.price) < 0.01 && currentCycle === plan.cycle;
+          const isMatch = !isNaN(currentPrice) && Math.abs(currentPrice - plan.price) < 0.01 && currentCycle === plan.cycle && currentCurrency === plan.currency;
           return `<button type="button" class="plan-chip ${isMatch ? 'active' : ''}" data-plan-key="${key}" data-plan-idx="${idx}">
             <span>${escapeHtml(plan.name)}</span>
             <span class="plan-chip-price">${formatPlanPrice(plan)}</span>
@@ -2622,6 +2678,7 @@
         const plan = entry.plans[idx];
 
         document.getElementById('field-price').value = plan.price.toFixed(2);
+        document.getElementById('field-currency').value = plan.currency;
         document.getElementById('field-cycle').value = plan.cycle;
         toggleMonthField();
         const notesEl = document.getElementById('field-notes');
@@ -2630,11 +2687,7 @@
         document.querySelectorAll('.plan-chip').forEach(c => c.classList.remove('active'));
         chip.classList.add('active');
 
-        if (plan.currency !== state.currency) {
-          showToast(`${plan.name}: ${formatPlanPrice(plan)} (${plan.currency}) — tutarı kurunuza göre düzenleyebilirsiniz`);
-        } else {
-          showToast(`${plan.name} seçildi (${formatPlanPrice(plan)})`);
-        }
+        showToast(`${plan.name} seçildi (${formatPlanPrice(plan)})`);
       });
 
       function updatePresetSelection(key) {
@@ -2660,6 +2713,7 @@
           document.getElementById('field-id').value = sub.id;
           document.getElementById('field-name').value = sub.name;
           document.getElementById('field-price').value = Number(sub.price).toFixed(2);
+          document.getElementById('field-currency').value = sub.currency;
           document.getElementById('field-cycle').value = sub.cycle || 'monthly';
           document.getElementById('field-day').value = sub.day;
           document.getElementById('field-month').value = Number(sub.month ?? viewMonth);
@@ -2675,6 +2729,7 @@
           document.getElementById('field-id').value = '';
           document.getElementById('field-name').value = '';
           document.getElementById('field-price').value = '';
+          document.getElementById('field-currency').value = state.currency;
           document.getElementById('field-cycle').value = 'monthly';
           document.getElementById('field-day').value = presetDay || today.getDate();
           document.getElementById('field-month').value = viewMonth;
@@ -2696,6 +2751,7 @@
         const id = document.getElementById('field-id').value;
         const name = document.getElementById('field-name').value.trim();
         const price = parseFloat(document.getElementById('field-price').value);
+        const currency = document.getElementById('field-currency').value;
         const cycle = document.getElementById('field-cycle').value;
         const day = Math.min(31, Math.max(1, parseInt(document.getElementById('field-day').value, 10) || 1));
         const month = parseInt(document.getElementById('field-month').value, 10) || 0;
@@ -2711,7 +2767,7 @@
           if (idx !== -1) {
             state.subs[idx] = {
               ...state.subs[idx],
-              name, price, cycle, day, month, category, reminder, notes,
+              name, price, currency, cycle, day, month, category, reminder, notes,
               iconKey,
               color: selectedCustomColor
             };
@@ -2720,7 +2776,7 @@
         } else {
           state.subs.push({
             id: 'sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-            name, price, cycle, day, month, category, reminder, notes,
+            name, price, currency, cycle, day, month, category, reminder, notes,
             iconKey,
             color: selectedCustomColor,
             paidPeriods: {}
@@ -2782,7 +2838,7 @@
                 <div class="sub-row-name">${escapeHtml(item.sub.name)}</div>
                 <div class="sub-row-date">${escapeHtml(item.sub.category || 'Diğer')}</div>
               </div>
-              <div class="sub-row-price">${formatMoney(item.sub.price)}</div>
+              <div class="sub-row-price">${formatMoney(item.sub.price, item.sub.currency)}</div>
             </button>
           `).join('');
           openModal('modal-day');
@@ -2919,32 +2975,48 @@
 
       // Info / Summary & Settings Modal
       function renderInfoStats() {
-        let monthlyTotal = 0;
-        const catTotals = {};
+        const monthly = {};
+        const yearly = {};
+        const catTotals = new Map();
         for (const sub of state.subs) {
           const mPrice = sub.cycle === 'yearly' ? Number(sub.price) / 12 : Number(sub.price);
-          monthlyTotal += mPrice;
           const cat = sub.category || 'Diğer';
-          catTotals[cat] = (catTotals[cat] || 0) + mPrice;
+          const key = JSON.stringify([cat, sub.currency]);
+          addTo(monthly, sub.currency, mPrice);
+          addTo(yearly, sub.currency, mPrice * 12);
+          catTotals.set(key, (catTotals.get(key) || 0) + mPrice);
         }
 
-        document.getElementById('stat-monthly').textContent = formatMoney(monthlyTotal);
-        document.getElementById('stat-yearly').textContent = formatMoney(monthlyTotal * 12);
+        for (const [id, totals] of [['stat-monthly', monthly], ['stat-yearly', yearly]]) {
+          const { main, extra } = splitTotals(totals);
+          const el = document.getElementById(id);
+          el.textContent = main;
+          if (extra) {
+            const line = document.createElement('div');
+            line.className = 'stat-card-extra';
+            line.textContent = extra;
+            el.appendChild(line);
+          }
+        }
         document.getElementById('setting-currency').value = state.currency;
 
         const barList = document.getElementById('cat-bar-list');
-        const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+        // Yüzdeler kendi para birimi içindeki paydır
+        const entries = [...catTotals].map(([key, price]) => {
+          const [cat, currency] = JSON.parse(key);
+          return { cat, currency, price };
+        }).sort((a, b) => comparePrice(a, b, -1));
         if (entries.length === 0) {
           barList.innerHTML = '';
           return;
         }
-        barList.innerHTML = entries.map(([cat, val]) => {
-          const pct = monthlyTotal > 0 ? Math.round((val / monthlyTotal) * 100) : 0;
+        barList.innerHTML = entries.map(({ cat, currency, price }) => {
+          const pct = monthly[currency] > 0 ? Math.round((price / monthly[currency]) * 100) : 0;
           return `
             <div>
               <div class="cat-bar-head">
                 <span>${escapeHtml(cat)}</span>
-                <span>${formatMoney(val)} / ay (${pct}%)</span>
+                <span>${formatMoney(price, currency)} / ay (${pct}%)</span>
               </div>
               <div class="cat-bar-track">
                 <div class="cat-bar-fill" style="width:${pct}%"></div>
@@ -2963,7 +3035,7 @@
         saveState();
         renderAll();
         renderInfoStats();
-        showToast('Para birimi güncellendi');
+        showToast('Varsayılan para birimi güncellendi');
       });
 
       document.getElementById('btn-export').addEventListener('click', () => {
@@ -2989,8 +3061,8 @@
           try {
             const data = JSON.parse(reader.result);
             if (Array.isArray(data.subs)) {
-              state.subs = data.subs;
               if (data.currency && CURRENCIES[data.currency]) state.currency = data.currency;
+              state.subs = withCurrency(data.subs, state.currency);
               saveState();
               renderAll();
               renderInfoStats();
@@ -3006,13 +3078,38 @@
 
       const DEMO_IDS = new Set(['sub-notion', 'sub-google', 'sub-spotify', 'sub-figma', 'sub-dropbox', 'sub-netflix']);
 
-      document.getElementById('btn-reset-demo').addEventListener('click', () => {
-        state.subs = getDefaultSubs();
-        saveState();
-        renderAll();
-        renderInfoStats();
-        showToast('Örnek veriler yüklendi');
-      });
+      // Veri silen düğmeler 3 saniye içinde ikinci bir dokunuş ister
+      function confirmOnSecondTap(btn, question, needsConfirm, action) {
+        const label = btn.textContent;
+        let timer = null;
+        const disarm = () => {
+          clearTimeout(timer);
+          timer = null;
+          btn.textContent = label;
+        };
+        btn.addEventListener('click', () => {
+          if (!timer && needsConfirm()) {
+            btn.textContent = question;
+            timer = setTimeout(disarm, 3000);
+            return;
+          }
+          disarm();
+          action();
+        });
+      }
+
+      confirmOnSecondTap(
+        document.getElementById('btn-reset-demo'),
+        'Kayıtların silinir! Tekrar dokun',
+        () => state.subs.length > 0,
+        () => {
+          state.subs = getDefaultSubs();
+          saveState();
+          renderAll();
+          renderInfoStats();
+          showToast('Örnek veriler yüklendi');
+        }
+      );
 
       document.getElementById('btn-clear-demo').addEventListener('click', () => {
         const before = state.subs.length;
@@ -3024,28 +3121,18 @@
         showToast(removed > 0 ? `${removed} örnek abonelik silindi` : 'Silinecek örnek veri yok');
       });
 
-      let confirmClearAllTimer = null;
-      const btnDeleteAll = document.getElementById('btn-delete-all');
-      btnDeleteAll.addEventListener('click', () => {
-        if (btnDeleteAll.dataset.armed !== '1') {
-          btnDeleteAll.dataset.armed = '1';
-          btnDeleteAll.textContent = 'Emin misin? Tekrar dokun';
-          clearTimeout(confirmClearAllTimer);
-          confirmClearAllTimer = setTimeout(() => {
-            btnDeleteAll.dataset.armed = '0';
-            btnDeleteAll.textContent = 'Her şeyi sil';
-          }, 3000);
-          return;
+      confirmOnSecondTap(
+        document.getElementById('btn-delete-all'),
+        'Emin misin? Tekrar dokun',
+        () => true,
+        () => {
+          state.subs = [];
+          saveState();
+          renderAll();
+          renderInfoStats();
+          showToast('Tüm abonelikler silindi');
         }
-        clearTimeout(confirmClearAllTimer);
-        btnDeleteAll.dataset.armed = '0';
-        btnDeleteAll.textContent = 'Her şeyi sil';
-        state.subs = [];
-        saveState();
-        renderAll();
-        renderInfoStats();
-        showToast('Tüm abonelikler silindi');
-      });
+      );
 
       // PWA install prompt
       window.addEventListener('beforeinstallprompt', e => {
