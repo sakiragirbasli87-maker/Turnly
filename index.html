@@ -76,8 +76,6 @@
       --btn-primary-fg: #ffffff;
       --btn-danger-bg: #fef2f2;
       --btn-danger-fg: #dc2626;
-      --paid-pill-bg: #e6f7ed;
-      --paid-pill-fg: #15803d;
       --spiral-wire-bg: linear-gradient(90deg, #b8bcc4 0%, #f5f6f8 38%, #cfd3da 68%, #7f848d 100%);
       --spiral-hole-bg: radial-gradient(circle at 40% 35%, #52525b 0%, #18181b 75%);
       --curl-sheen-bg: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(255,255,255,0.65) 78%, rgba(0,0,0,0.09) 100%);
@@ -123,8 +121,6 @@
       --btn-primary-fg: #0c1421;
       --btn-danger-bg: rgba(220, 38, 38, 0.16);
       --btn-danger-fg: #f87171;
-      --paid-pill-bg: rgba(22, 163, 74, 0.18);
-      --paid-pill-fg: #4ade80;
       --spiral-wire-bg: linear-gradient(90deg, #52525b 0%, #d4d4d8 38%, #71717a 68%, #27272a 100%);
       --spiral-hole-bg: radial-gradient(circle at 40% 35%, #27272a 0%, #09090b 75%);
       --curl-sheen-bg: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(255,255,255,0.16) 76%, rgba(0,0,0,0.35) 100%);
@@ -198,32 +194,17 @@
       }
     }
 
-    /* Header */
+    /* Ayarlar düğmesi, tutarın yanında sağ üstte */
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 66px;
-      margin: 10px 0 4px;
+      position: absolute;
+      top: calc(4px + env(safe-area-inset-top, 0px));
+      right: 12px;
+      z-index: 5;
     }
 
-    .topbar-title {
-      margin: 0;
-      line-height: 0;
-    }
-
-    /* Gölge, beyaz yaprağı beyaz zeminden ayırır */
-    .topbar-logo {
-      display: block;
-      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.14));
-      user-select: none;
-      -webkit-user-drag: none;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .topbar .icon-btn {
+      width: 48px;
+      height: 48px;
     }
 
     .icon-btn {
@@ -255,8 +236,7 @@
     /* Hero Metric */
     .hero-metric {
       text-align: center;
-      /* Logo satırı ile takvim telleri arasında ortalı */
-      padding: 31px 0 43px;
+      padding: 20px 0 48px;
       position: relative;
       z-index: 2;
     }
@@ -269,6 +249,12 @@
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    /* Uzun tutar ayarlar düğmesine değmesin */
+    .hero-amount.long {
+      font-size: 36px;
+      line-height: 48px;
     }
 
     .hero-amount.bump {
@@ -284,12 +270,12 @@
       letter-spacing: -0.01em;
     }
 
-    /* Akışın dışında: görünmezken de tutarın ortalamasını bozmaz */
+    /* Akışın dışında: içi değişince takvim zıplamaz */
     .hero-actions {
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 9px;
+      bottom: 10px;
       display: flex;
       justify-content: center;
     }
@@ -309,9 +295,49 @@
       font-family: var(--font-sans);
     }
 
-    /* Yeri korunur; ay değişince takvim zıplamaz */
-    #btn-jump-today:not(.visible) {
-      visibility: hidden;
+    .hero-pill {
+      height: 30px;
+    }
+
+    .hero-pill:not(.visible) {
+      display: none;
+    }
+
+    /* Sıradaki ödeme */
+    .next-pill {
+      gap: 7px;
+      max-width: 100%;
+      padding: 0 13px 0 5px;
+      color: var(--text-primary);
+      font-size: 12.5px;
+    }
+
+    /* Seçilen hatırlatma süresi geldi */
+    .next-pill.due {
+      box-shadow: inset 0 0 0 1.5px #3b82f6;
+    }
+
+    .next-pill-icon {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .next-pill-icon svg {
+      display: block;
+    }
+
+    .next-pill-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .next-pill-when {
+      flex: none;
+      margin-left: -7px;
     }
 
     /* Ücret sıralama ekranı */
@@ -502,7 +528,7 @@
     /* Spiral Desk Calendar Container */
     .calendar-stage {
       position: relative;
-      margin: 0 auto 26px;
+      margin: 0 auto 12px;
       width: 100%;
       padding-top: 14px;
       perspective: 1000px;
@@ -604,7 +630,7 @@
       position: relative;
       background: linear-gradient(180deg, var(--bg-card-top) 0%, var(--bg-card) 12%, var(--bg-card) 100%);
       border-radius: 26px;
-      padding: 28px 16px 18px;
+      padding: 28px 16px 12px;
       transform-origin: center top;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
@@ -629,7 +655,7 @@
       opacity: 0;
       border-radius: 26px;
       background: linear-gradient(180deg, var(--bg-card-under) 0%, var(--bg-card) 16%, var(--bg-card) 100%);
-      padding: 28px 16px 18px;
+      padding: 28px 16px 12px;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
     }
@@ -778,18 +804,21 @@
       letter-spacing: 0.01em;
     }
 
-    /* Days Grid — fixed 6 rows prevents vertical page jumping */
+    /* Satır sayısı aya göre 5 veya 6; geçişte yükseklik yumuşakça değişir */
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      grid-template-rows: repeat(6, 44px);
-      row-gap: 5px;
+      grid-auto-rows: 42px;
+      row-gap: 4px;
       column-gap: 2px;
+      height: calc(var(--cal-rows, 5) * 46px - 4px);
+      overflow-y: clip;
+      transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .cal-cell {
       position: relative;
-      height: 44px;
+      height: 42px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -847,10 +876,6 @@
 
     .cal-cell:hover .cal-icon-wrap {
       transform: scale(1.08);
-    }
-
-    .cal-icon-wrap.paid {
-      opacity: 0.4;
     }
 
     .cal-icon-wrap .brand-svg-box {
@@ -948,7 +973,6 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
       padding: 0 2px;
     }
 
@@ -957,6 +981,16 @@
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text-primary);
+    }
+
+    .list-section-title {
+      margin: 18px 2px 0;
+    }
+
+    .list-note {
+      margin: 10px 2px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
     }
 
     .sort-select-wrap {
@@ -1049,7 +1083,7 @@
       border-radius: 26px;
       background: none;
       color: var(--text-primary);
-      font-size: 10.5px;
+      font-size: 11px;
       line-height: 1.2;
       font-weight: 600;
     }
@@ -1227,7 +1261,67 @@
     }
 
     .sub-row.is-paid {
-      opacity: 0.55;
+      opacity: 0.62;
+    }
+
+    /* Liste satırı: abonelik + ödendi işareti */
+    .sub-line {
+      display: flex;
+      align-items: center;
+    }
+
+    .sub-line .sub-row {
+      flex: 1;
+      min-width: 0;
+      padding-right: 4px;
+    }
+
+    .paid-check {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin-right: -6px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: none;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .paid-check:active {
+      transform: scale(0.88);
+    }
+
+    .paid-check span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 2px var(--text-year);
+    }
+
+    .paid-check svg {
+      display: none;
+    }
+
+    .paid-check[aria-pressed="true"] span {
+      background: #16a34a;
+      box-shadow: none;
+    }
+
+    .paid-check[aria-pressed="true"] svg {
+      display: block;
+    }
+
+    .overdue {
+      color: var(--btn-danger-fg);
+      font-weight: 600;
     }
 
     .sub-row-icon {
@@ -1258,15 +1352,6 @@
       display: flex;
       align-items: center;
       gap: 6px;
-    }
-
-    .paid-pill {
-      font-size: 10px;
-      font-weight: 600;
-      padding: 1px 6px;
-      border-radius: 99px;
-      background: var(--paid-pill-bg);
-      color: var(--paid-pill-fg);
     }
 
     .cycle-pill {
@@ -1412,6 +1497,10 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .cal-grid {
+        transition: none;
+      }
+
       .sheet,
       .modal-backdrop.open .sheet,
       .sheet-dim {
@@ -1885,35 +1974,22 @@
   <main class="app-shell">
     <!-- Top Header -->
     <header class="topbar">
-      <h1 class="topbar-title">
-        <img class="topbar-logo" src="./logo.png" width="60" height="60" alt="Turnly">
-      </h1>
-      <div class="topbar-actions">
-        <button class="icon-btn" id="btn-theme-toggle" title="Aydınlık / Karanlık mod" aria-label="Aydınlık veya karanlık moda geç">
-          <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-          <svg id="theme-icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
-        </button>
-        <button class="icon-btn info-ring" id="btn-info" title="Özet ve ayarlar" aria-label="Özet ve ayarlar">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-            <g fill="currentColor" stroke="none">
-              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9"/>
-              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(45 12 12)"/>
-              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(90 12 12)"/>
-              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(135 12 12)"/>
-              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(180 12 12)"/>
-              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(225 12 12)"/>
-              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(270 12 12)"/>
-              <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(315 12 12)"/>
-            </g>
-            <circle cx="12" cy="12" r="6.2" stroke="currentColor" stroke-width="2.6" fill="none"/>
-          </svg>
-        </button>
-      </div>
+      <h1 class="visually-hidden">Turnly</h1>
+      <button class="icon-btn info-ring" id="btn-info" title="Özet ve ayarlar" aria-label="Özet ve ayarlar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+          <g fill="currentColor" stroke="none">
+            <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9"/>
+            <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(45 12 12)"/>
+            <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(90 12 12)"/>
+            <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(135 12 12)"/>
+            <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(180 12 12)"/>
+            <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(225 12 12)"/>
+            <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(270 12 12)"/>
+            <rect x="10.4" y="2.2" width="3.2" height="3.2" rx="0.9" transform="rotate(315 12 12)"/>
+          </g>
+          <circle cx="12" cy="12" r="6.2" stroke="currentColor" stroke-width="2.6" fill="none"/>
+        </svg>
+      </button>
     </header>
 
     <!-- Hero Amount -->
@@ -1924,6 +2000,7 @@
         <button type="button" class="hero-pill" id="btn-jump-today">
           <span>Bu aya dön</span>
         </button>
+        <button type="button" class="hero-pill next-pill" id="btn-next-payment"></button>
       </div>
     </section>
 
@@ -1971,7 +2048,7 @@
     <!-- Upcoming List -->
     <section class="upcoming-section">
       <div class="upcoming-header">
-        <h2 class="upcoming-title">Yaklaşanlar</h2>
+        <h2 class="upcoming-title" id="list-title">Yaklaşanlar</h2>
         <div class="sort-select-wrap">
           <select id="sort-select" class="sort-select" aria-label="Sıralama ölçütü">
             <option value="date">Tarihe göre</option>
@@ -2097,6 +2174,7 @@
             <option value="7">1 hafta önce</option>
             <option value="0">Kapalı</option>
           </select>
+          <p class="rate-note">Yaklaşan ödeme, uygulamayı açtığında ana ekranın üstünde görünür. Telefona bildirim gönderilmez.</p>
         </div>
 
         <div class="form-group" id="group-custom-color">
@@ -2191,7 +2269,7 @@
           <div class="stat-card-val" id="stat-monthly">₺0,00</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-label">Yıllık projeksiyon</div>
+          <div class="stat-card-label">Yıllık tahmin</div>
           <div class="stat-card-val" id="stat-yearly">₺0,00</div>
         </div>
       </div>
@@ -2223,23 +2301,24 @@
             <rect x="5" y="2" width="14" height="20" rx="3"/>
             <path d="M12 18h.01"/>
           </svg>
-          PWA & Ana Ekrana Ekleme
+          Ana ekrana ekle
         </div>
-        <p class="pwa-box-desc">Bu uygulama manifest ve mobil simgeleriyle PWA uyumludur. Mobil tarayıcıda <strong>Paylaş → Ana Ekrana Ekle</strong> (iOS) veya <strong>Menü → Uygulamayı yükle</strong> (Android) ile tam ekran kullanabilirsiniz. Verileriniz tarayıcınızda güvenle saklanır.</p>
+        <p class="pwa-box-desc">Turnly'yi telefonuna uygulama gibi yükleyebilirsin: iPhone'da <strong>Paylaş → Ana Ekrana Ekle</strong>, Android'de <strong>Menü → Uygulamayı yükle</strong>. Aboneliklerin yalnızca bu cihazda saklanır, arada yedek al.</p>
         <button type="button" class="btn-primary" id="btn-pwa-install" style="display:none; margin-top:10px; padding:10px;">Uygulamayı Yükle</button>
       </div>
 
       <div class="divider"></div>
 
       <div class="btn-row">
-        <button type="button" class="btn-secondary" id="btn-export">JSON Dışa Aktar</button>
-        <button type="button" class="btn-secondary" id="btn-import">JSON İçe Aktar</button>
+        <button type="button" class="btn-secondary" id="btn-export">Yedek al</button>
+        <button type="button" class="btn-secondary" id="btn-import">Yedeği geri yükle</button>
         <input type="file" id="import-file" class="hidden-file" accept=".json,application/json">
       </div>
       <div class="btn-row">
         <button type="button" class="btn-secondary" id="btn-reset-demo">Örnek verileri yükle</button>
         <button type="button" class="btn-danger" id="btn-clear-demo">Örnekleri sil</button>
       </div>
+      <div class="divider"></div>
       <div class="btn-row">
         <button type="button" class="btn-danger" id="btn-delete-all">Her şeyi sil</button>
       </div>
@@ -2675,10 +2754,14 @@
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
+      function dateKey(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
       function getDefaultSubs() {
         const y = today.getFullYear();
         const m = today.getMonth();
-        return withCurrency([
+        return withDefaults([
           { id: 'sub-notion', name: 'Notion', price: 349.00, cycle: 'monthly', day: 2, month: m, category: 'Üretkenlik', iconKey: 'notion', color: '#111113', reminder: 1, notes: 'Plus planı', paidPeriods: {} },
           { id: 'sub-google', name: 'Google One', price: 84.99, cycle: 'monthly', day: 6, month: m, category: 'Bulut', iconKey: 'googleone', color: '#2563eb', reminder: 1, notes: 'Basic 100 GB', paidPeriods: {} },
           { id: 'sub-spotify', name: 'Spotify', price: 115.00, cycle: 'monthly', day: 18, month: m, category: 'Eğlence', iconKey: 'spotify', color: '#16a34a', reminder: 1, notes: 'Bireysel', paidPeriods: {} },
@@ -2688,23 +2771,27 @@
         ], 'TRY');
       }
 
-      // Para birimi alanı olmayan eski kayıtlar, o günkü genel ayarı devralır
-      function withCurrency(subs, fallback) {
+      // Para birimi alanı olmayan eski kayıtlar, o günkü genel ayarı devralır.
+      // paidBefore: bu tarihten önceki ödemeler, aksi işaretlenmedikçe ödenmiş sayılır
+      function withDefaults(subs, fallback) {
         return subs.map(sub => ({
           ...sub,
-          currency: CURRENCIES[sub.currency] ? sub.currency : fallback
+          currency: CURRENCIES[sub.currency] ? sub.currency : fallback,
+          paidBefore: /^\d{4}-\d{2}-\d{2}$/.test(sub.paidBefore) ? sub.paidBefore : dateKey(today)
         }));
       }
 
+      let hasSavedState = false;
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed.subs)) {
+              hasSavedState = true;
               const currency = CURRENCIES[parsed.currency] ? parsed.currency : 'TRY';
               return {
-                subs: withCurrency(parsed.subs, currency),
+                subs: withDefaults(parsed.subs, currency),
                 currency,
                 sortBy: parsed.sortBy || 'date',
                 theme: ['system', 'light', 'dark'].includes(parsed.theme) ? parsed.theme : 'light'
@@ -2752,6 +2839,9 @@
       const elCurlOverlay = document.getElementById('curl-overlay');
       const elCalTitle = document.getElementById('cal-month-title');
       const elCalGrid = document.getElementById('cal-grid');
+      const stage = document.getElementById('calendar-stage');
+      const elNextPayment = document.getElementById('btn-next-payment');
+      const elListTitle = document.getElementById('list-title');
       const elSubList = document.getElementById('sub-list');
       const elSortSelect = document.getElementById('sort-select');
       const elToast = document.getElementById('toast');
@@ -2936,7 +3026,18 @@
       }
 
       function isSubPaid(sub, y, m) {
-        return Boolean(sub.paidPeriods && sub.paidPeriods[periodKey(y, m)]);
+        const marked = sub.paidPeriods && sub.paidPeriods[periodKey(y, m)];
+        if (typeof marked === 'boolean') return marked;
+        const date = getSubDateInMonth(sub, y, m);
+        return Boolean(date) && dateKey(date) < sub.paidBefore;
+      }
+
+      function togglePaid(sub, y, m) {
+        const paid = !isSubPaid(sub, y, m);
+        sub.paidPeriods = { ...sub.paidPeriods, [periodKey(y, m)]: paid };
+        saveState();
+        renderAll();
+        showToast(paid ? `${sub.name} ödendi` : `${sub.name} ödenmedi`);
       }
 
       function renderBrandIcon(sub) {
@@ -2982,6 +3083,15 @@
         return items;
       }
 
+      function calendarRows(y, m) {
+        const startOffset = (new Date(y, m, 1).getDay() + 6) % 7;
+        return Math.max(5, Math.ceil((startOffset + daysInMonth(y, m)) / 7));
+      }
+
+      function setCalendarRows(y, m) {
+        stage.style.setProperty('--cal-rows', calendarRows(y, m));
+      }
+
       function buildCalendarGridHtml(y, m) {
         const firstDay = new Date(y, m, 1);
         // Monday=0 .. Sunday=6
@@ -2997,7 +3107,7 @@
           byDay[d].push(item);
         }
 
-        const totalCells = 42;
+        const totalCells = calendarRows(y, m) * 7;
         let html = '';
 
         for (let i = 0; i < totalCells; i++) {
@@ -3024,10 +3134,9 @@
           if (subsHere.length > 0) {
             const cards = subsHere.slice(0, 2);
             const extraCount = subsHere.length - cards.length;
-            const allPaid = subsHere.every(x => x.paid);
             html += `
               <button class="cal-cell ${isToday ? 'today' : ''}" data-day="${cellDay}" aria-label="${cellDay} ${MONTHS_TR[m]}: ${subsHere.map(x => escapeHtml(x.sub.name)).join(', ')}">
-                <div class="cal-icon-wrap ${allPaid ? 'paid' : ''} ${cards.length > 1 ? 'stack' : ''}">
+                <div class="cal-icon-wrap ${cards.length > 1 ? 'stack' : ''}">
                   ${cards.map(x => `<div class="brand-svg-box">${renderBrandIcon(x.sub)}</div>`).reverse().join('')}
                   <span class="cal-day-badge">${cellDay}</span>
                   ${extraCount > 0 ? `<span class="cal-multi-dot">+${extraCount}</span>` : ''}
@@ -3046,6 +3155,7 @@
       function renderCalendarContent(y, m) {
         elCalTitle.innerHTML = `${MONTHS_TR[m]} <span>${y}</span>`;
         elCalGrid.innerHTML = buildCalendarGridHtml(y, m);
+        setCalendarRows(y, m);
       }
 
       function renderHero() {
@@ -3058,7 +3168,7 @@
 
         if (isCurrentMonth) {
           for (const item of monthItems) {
-            if (!item.paid && item.date.getTime() >= today.getTime()) {
+            if (!item.paid) {
               addTo(totals, item.sub.currency, item.sub.price);
             }
           }
@@ -3067,7 +3177,9 @@
           for (const item of monthItems) {
             addTo(totals, item.sub.currency, item.sub.price);
           }
-          label = `${MONTHS_TR[viewMonth]} ayında ödendi`;
+          label = monthItems.every(item => item.paid)
+            ? `${MONTHS_TR[viewMonth]} ayında ödendi`
+            : `${MONTHS_TR[viewMonth]} ayı toplamı`;
         } else {
           for (const item of monthItems) {
             addTo(totals, item.sub.currency, item.sub.price);
@@ -3077,8 +3189,40 @@
 
         const { main, extra } = splitTotals(totals);
         elHeroAmount.textContent = main;
+        elHeroAmount.classList.toggle('long', main.length > 10);
         elHeroSubtitle.textContent = extra ? `${extra} · ${label}` : label;
         elJumpToday.classList.toggle('visible', !isCurrentMonth);
+        renderNextPayment(isCurrentMonth);
+      }
+
+      // Hatırlatması açık, ödenmemiş en yakın ödeme (bu ay veya gelecek ay)
+      function renderNextPayment(isCurrentMonth) {
+        const next = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+        const items = [
+          ...getMonthSubs(today.getFullYear(), today.getMonth()),
+          ...getMonthSubs(next.getFullYear(), next.getMonth())
+        ]
+          .map(item => ({
+            sub: item.sub,
+            paid: item.paid,
+            days: Math.round((item.date.getTime() - today.getTime()) / 86400000),
+            reminder: Number(item.sub.reminder ?? 1)
+          }))
+          .filter(item => !item.paid && item.days >= 0 && item.reminder > 0)
+          .sort((a, b) => a.days - b.days);
+
+        elNextPayment.classList.toggle('visible', isCurrentMonth && items.length > 0);
+        if (items.length === 0) return;
+
+        const first = items[0];
+        const others = items.filter(item => item !== first && (item.days === first.days || item.days <= item.reminder)).length;
+        const when = first.days === 0 ? 'bugün' : first.days === 1 ? 'yarın' : `${first.days} gün sonra`;
+        elNextPayment.classList.toggle('due', items.some(item => item.days <= item.reminder));
+        elNextPayment.dataset.nextId = first.sub.id;
+        elNextPayment.innerHTML = `
+          <span class="next-pill-icon">${renderBrandIcon(first.sub)}</span>
+          <span class="next-pill-name">${escapeHtml(first.sub.name)}</span>
+          <span class="next-pill-when">, ${when}${others > 0 ? ` (+${others})` : ''}</span>`;
       }
 
       function renderList() {
@@ -3099,19 +3243,12 @@
             break;
           case 'date':
           default:
-            if (isCurrentMonth) {
-              // Upcoming first, then past dates of this month at bottom
-              list.sort((a, b) => {
-                const aPast = a.date.getTime() < today.getTime() || a.paid;
-                const bPast = b.date.getTime() < today.getTime() || b.paid;
-                if (aPast !== bPast) return aPast ? 1 : -1;
-                return a.date.getTime() - b.date.getTime();
-              });
-            } else {
-              list.sort((a, b) => a.date.getTime() - b.date.getTime());
-            }
+            list.sort((a, b) => a.date.getTime() - b.date.getTime());
             break;
         }
+
+        const isPastMonth = viewYear * 12 + viewMonth < today.getFullYear() * 12 + today.getMonth();
+        elListTitle.textContent = isPastMonth ? 'Geçenler' : 'Yaklaşanlar';
 
         if (list.length === 0) {
           elSubList.innerHTML = `
@@ -3124,23 +3261,39 @@
           return;
         }
 
-        elSubList.innerHTML = list.map(item => {
-          const { sub, date, paid } = item;
-          const isPast = date.getTime() < today.getTime();
-          return `
-            <button class="sub-row ${(paid || (isCurrentMonth && isPast)) ? 'is-paid' : ''}" data-sub-id="${escapeHtml(sub.id)}">
+        const upcoming = list.filter(item => item.date.getTime() >= today.getTime());
+        // Ödenmemiş geçmiş ödemeler önde
+        const past = list.filter(item => item.date.getTime() < today.getTime()).sort((a, b) => a.paid - b.paid);
+
+        if (!isCurrentMonth) {
+          elSubList.innerHTML = [...past, ...upcoming].map(subRowHtml).join('');
+          return;
+        }
+        elSubList.innerHTML =
+          (upcoming.map(subRowHtml).join('') || '<p class="list-note">Bu ay yaklaşan ödeme yok.</p>') +
+          (past.length > 0 ? `<h2 class="upcoming-title list-section-title">Geçenler</h2>${past.map(subRowHtml).join('')}` : '');
+      }
+
+      function subRowHtml({ sub, date, paid }) {
+        const id = escapeHtml(sub.id);
+        const overdue = !paid && date.getTime() < today.getTime();
+        return `
+          <div class="sub-line">
+            <button class="sub-row ${paid ? 'is-paid' : ''}" data-sub-id="${id}">
               <div class="sub-row-icon">${renderBrandIcon(sub)}</div>
               <div class="sub-row-meta">
                 <div class="sub-row-name">
                   <span>${escapeHtml(sub.name)}</span>
                   ${sub.cycle === 'yearly' ? '<span class="cycle-pill">Yıllık</span>' : ''}
-                  ${paid ? '<span class="paid-pill">Ödendi</span>' : ''}
                 </div>
-                <div class="sub-row-date">${formatRelativeDate(date)}</div>
+                <div class="sub-row-date">${overdue ? `<span class="overdue">Ödenmedi</span> · ${date.getDate()} ${MONTHS_SHORT_TR[date.getMonth()]}` : formatRelativeDate(date)}</div>
               </div>
               ${priceHtml(sub)}
-            </button>`;
-        }).join('');
+            </button>
+            <button type="button" class="paid-check" data-paid-id="${id}" aria-pressed="${paid}" aria-label="${escapeHtml(sub.name)} ödendi">
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            </button>
+          </div>`;
       }
 
       function renderAll() {
@@ -3185,6 +3338,7 @@
           </div>
           <div class="cal-grid">${buildCalendarGridHtml(nextY, nextM)}</div>`;
         elCalUnder.classList.add('show');
+        setCalendarRows(nextY, nextM);
 
         if (delta > 0) {
           // Fast GPU curl upward, revealing next month beneath
@@ -3599,7 +3753,8 @@
             name, price, currency, cycle, day, month, category, reminder, notes,
             iconKey,
             color: selectedCustomColor,
-            paidPeriods: {}
+            paidPeriods: {},
+            paidBefore: dateKey(today)
           });
           showToast('Abonelik eklendi');
         }
@@ -3613,17 +3768,7 @@
         const id = document.getElementById('field-id').value;
         const sub = state.subs.find(s => s.id === id);
         if (!sub) return;
-        if (!sub.paidPeriods) sub.paidPeriods = {};
-        const key = periodKey(viewYear, viewMonth);
-        if (sub.paidPeriods[key]) {
-          delete sub.paidPeriods[key];
-          showToast('Ödenmedi olarak işaretlendi');
-        } else {
-          sub.paidPeriods[key] = true;
-          showToast('Ödendi olarak işaretlendi');
-        }
-        saveState();
-        renderAll();
+        togglePaid(sub, viewYear, viewMonth);
         closeModal('modal-form');
       });
 
@@ -3682,9 +3827,24 @@
 
       // List click handler
       elSubList.addEventListener('click', e => {
+        const check = e.target.closest('[data-paid-id]');
+        if (check) {
+          const id = check.dataset.paidId;
+          const paidSub = state.subs.find(s => s.id === id);
+          if (!paidSub) return;
+          togglePaid(paidSub, viewYear, viewMonth);
+          const redrawn = [...elSubList.querySelectorAll('[data-paid-id]')].find(b => b.dataset.paidId === id);
+          if (redrawn) redrawn.focus({ preventScroll: true });
+          return;
+        }
         const row = e.target.closest('[data-sub-id]');
         if (!row) return;
         const sub = state.subs.find(s => s.id === row.dataset.subId);
+        if (sub) openFormModal(sub);
+      });
+
+      elNextPayment.addEventListener('click', () => {
+        const sub = state.subs.find(s => s.id === elNextPayment.dataset.nextId);
         if (sub) openFormModal(sub);
       });
 
@@ -3724,7 +3884,6 @@
       let touchStartY = 0;
       let dragAxis = null;
       let isDragging = false;
-      const stage = document.getElementById('calendar-stage');
 
       stage.addEventListener('touchstart', e => {
         if (e.touches.length !== 1 || isFlipping) return;
@@ -4542,14 +4701,14 @@
             const data = JSON.parse(reader.result);
             if (Array.isArray(data.subs)) {
               if (data.currency && CURRENCIES[data.currency]) state.currency = data.currency;
-              state.subs = withCurrency(data.subs, state.currency);
+              state.subs = withDefaults(data.subs, state.currency);
               saveState();
               renderAll();
               renderInfoStats();
-              showToast('Veriler içe aktarıldı');
+              showToast('Yedek geri yüklendi');
             }
           } catch (err) {
-            showToast('Geçersiz JSON dosyası');
+            showToast('Yedek dosyası okunamadı');
           }
         };
         reader.readAsText(file);
@@ -4637,24 +4796,10 @@
           ? (mediaDark && mediaDark.matches ? 'dark' : 'light')
           : themePref;
         document.documentElement.setAttribute('data-theme', resolved);
-        const iconMoon = document.getElementById('theme-icon-moon');
-        const iconSun = document.getElementById('theme-icon-sun');
-        if (iconMoon && iconSun) {
-          iconMoon.style.display = resolved === 'dark' ? 'none' : 'block';
-          iconSun.style.display = resolved === 'dark' ? 'block' : 'none';
-        }
         document.querySelectorAll('.theme-seg-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.themeChoice === themePref);
         });
       }
-
-      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
-        const currentResolved = document.documentElement.getAttribute('data-theme') || 'light';
-        state.theme = currentResolved === 'dark' ? 'light' : 'dark';
-        applyTheme(state.theme);
-        saveState();
-        showToast(state.theme === 'dark' ? 'Karanlık mod açıldı' : 'Aydınlık mod açıldı');
-      });
 
       document.getElementById('theme-segment').addEventListener('click', e => {
         const btn = e.target.closest('[data-theme-choice]');
@@ -4673,6 +4818,8 @@
       }
 
       // Initialize app
+      // paidBefore tarihi bir kez yazılır; yoksa her açılışta ileri kayar
+      if (hasSavedState) saveState();
       applyTheme(state.theme);
       initSpiralRings();
       initFormUI();

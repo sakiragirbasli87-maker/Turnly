@@ -10,7 +10,9 @@ Spiral takvim arayüzlü, 3D sayfa çevirme animasyonlu, aydınlık/karanlık mo
 - Ücretleri servis, kategori veya aya göre sıralayıp karşılaştıran sütun görünümü
 - Görüntülenen ay için animasyonlu, görsel olarak kaydedilebilen aylık fatura fişi (bilgi amaçlı)
 - Inter yazı tipi uygulamayla birlikte gelir (`fonts/`, SIL Open Font License 1.1)
-- `localStorage` ile yerel veri saklama, JSON dışa/içe aktarma
+- Listeden tek dokunuşla "ödendi" işareti; işaretlenmeyen geçmiş ödemeler kalan tutarda sayılır
+- Sıradaki ödeme ana ekranın üstünde görünür (telefona bildirim gönderilmez)
+- `localStorage` ile yerel veri saklama, dosyaya yedek alma ve geri yükleme
 - `manifest.json` ve `sw.js` ile tam çevrimdışı PWA desteği
 
 ## GitHub Pages ile Yayınlama
