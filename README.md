@@ -9,12 +9,13 @@ Spiral takvim arayüzlü, 3D sayfa çevirme animasyonlu, aydınlık/karanlık mo
 - Abonelik başına para birimi (₺, $, €); farklı para birimleri çevrilmeden ayrı toplanır
 - Ücretleri servis, kategori veya aya göre sıralayıp karşılaştıran sütun görünümü
 - Görüntülenen ay için animasyonlu, görsel olarak kaydedilebilen aylık fatura fişi (bilgi amaçlı)
+- Inter yazı tipi uygulamayla birlikte gelir (`fonts/`, SIL Open Font License 1.1)
 - `localStorage` ile yerel veri saklama, JSON dışa/içe aktarma
 - `manifest.json` ve `sw.js` ile tam çevrimdışı PWA desteği
 
 ## GitHub Pages ile Yayınlama
 1. GitHub'da yeni bir **Public** repository oluşturun (ör. `turnly`).
-2. Bu klasördeki tüm dosyaları (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `README.md`) repository içine yükleyin.
+2. Bu klasördeki tüm dosyaları (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `README.md`) ve `fonts` klasörünü repository içine yükleyin.
 3. **Settings → Pages** menüsünde **Source: Deploy from a branch**, **Branch: `main` / `(root)`** seçip **Save** deyin.
 4. Birkaç dakika içinde `https://<kullanici-adin>.github.io/turnly/` adresinden uygulamanız yayında olur. Telefondan açıp **Ana Ekrana Ekle** diyerek tam ekran kurabilirsiniz.
 

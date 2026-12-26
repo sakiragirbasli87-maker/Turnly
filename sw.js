@@ -6,7 +6,9 @@ const ASSETS = [
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './fonts/inter-latin.woff2',
+  './fonts/inter-latin-ext.woff2'
 ];
 
 self.addEventListener('install', event => {

@@ -13,8 +13,28 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="manifest" href="./manifest.json">
-  <!-- Çevrimdışı hız için harici font bağlantısı kaldırıldı; yerel sistem font yığını kullanılıyor -->
+  <!-- Inter uygulamayla birlikte gelir; çevrimdışı da çalışır -->
+  <link rel="preload" href="./fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/inter-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
   <style>
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url('./fonts/inter-latin.woff2') format('woff2');
+      unicode-range: U+0, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF;
+    }
+
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url('./fonts/inter-latin-ext.woff2') format('woff2');
+      unicode-range: U+0, U+20, U+A0, U+100-130, U+132-148, U+14A-151, U+154-1C3, U+1C5-254, U+256-27B, U+27E-284, U+286-290, U+292-2A4, U+2A6-2BA, U+2BC-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-301, U+303-304, U+308-309, U+323, U+1D00, U+1D0D, U+1D1B, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D62-1D65, U+1D9C, U+1DA0, U+1DBB, U+1DBF, U+1E00-1E9B, U+1E9D-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20AF, U+20B1-20B5, U+20B8-20BA, U+20BC-20BF, U+2113, U+2C7C, U+2C7F, U+A7FF;
+    }
+
     :root {
       --bar-height: 70px;
       --bar-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
@@ -59,7 +79,7 @@
       --shadow-shell: 0 16px 40px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.04);
       --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.03);
       --shadow-icon: 0 2px 6px rgba(0, 0, 0, 0.12);
-      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
     }
 
     [data-theme="dark"] {
@@ -112,6 +132,7 @@
     }
 
     button, select, input {
+      font-family: inherit;
       touch-action: manipulation;
     }
 
@@ -171,9 +192,9 @@
 
     /* Header */
     .topbar {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
-      justify-content: space-between;
       height: 44px;
       margin-bottom: 18px;
     }
@@ -183,13 +204,14 @@
       font-size: 32px;
       line-height: 1;
       font-weight: 700;
-      letter-spacing: -0.03em;
+      letter-spacing: 0;
       color: var(--text-primary);
       user-select: none;
     }
 
     .topbar-actions {
       display: flex;
+      justify-self: end;
       align-items: center;
       gap: 6px;
     }
@@ -1250,22 +1272,33 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 15, 18, 0.38);
       display: flex;
       align-items: flex-end;
       justify-content: center;
       z-index: 100;
-      opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.18s ease, visibility 0.18s ease;
+      transition: visibility 0s 0.34s;
       overscroll-behavior: contain;
     }
 
     .modal-backdrop.open {
-      opacity: 1;
       visibility: visible;
       pointer-events: auto;
+      transition: visibility 0s;
+    }
+
+    .sheet-dim {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 15, 18, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.34s ease;
+    }
+
+    .modal-backdrop.open .sheet-dim {
+      opacity: 1;
     }
 
     @media (min-width: 520px) {
@@ -1284,26 +1317,47 @@
       background: var(--bg-sheet);
       border-radius: 28px 28px 0 0;
       padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
-      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.12);
-      transform: translate3d(0, 24px, 0);
+      /* İlk gölge, pencere yukarı çekilince altta boşluk kalmasın diye */
+      box-shadow: 0 60px 0 var(--bg-sheet), 0 -8px 28px rgba(0, 0, 0, 0.12);
+      transform: translate3d(0, calc(100% + 40px), 0);
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.34s cubic-bezier(0.4, 0, 0.7, 0.6);
       contain: layout paint;
     }
 
     .modal-backdrop.open .sheet {
       transform: translate3d(0, 0, 0);
+      transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Parmakla sürüklerken geçiş kapalı: pencere parmağı birebir izler */
+    .modal-backdrop.dragging .sheet,
+    .modal-backdrop.dragging .sheet-dim {
+      transition: none;
+    }
+
+    .sheet-grabber,
+    .sheet-header {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sheet,
+      .modal-backdrop.open .sheet,
+      .sheet-dim {
+        transition-duration: 0.01s;
+      }
     }
 
     @media (min-width: 520px) {
       .sheet {
         border-radius: 28px;
         padding: 16px 22px 24px;
-        transform: translate3d(0, 14px, 0);
-      }
-      .modal-backdrop.open .sheet {
-        transform: translate3d(0, 0, 0);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+        transform: translate3d(0, 100vh, 0);
       }
     }
 
@@ -1769,7 +1823,7 @@
           <path d="M15 18l-6-6 6-6"/>
         </svg>
       </button>
-      <h1 class="topbar-title">Turnly</h1>
+      <h1 class="topbar-title">TURNLY</h1>
       <div class="topbar-actions">
         <button class="icon-btn" id="btn-theme-toggle" title="Aydınlık / Karanlık mod" aria-label="Aydınlık veya karanlık moda geç">
           <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -3000,6 +3054,10 @@
 
       function openModal(id) {
         const el = document.getElementById(id);
+        const sheet = el.querySelector('.sheet');
+        sheet.scrollTop = 0;
+        sheet.style.transform = '';
+        sheet.style.transitionDuration = '';
         el.classList.add('open');
         syncBodyLock();
       }
@@ -3015,6 +3073,123 @@
           if (e.target === backdrop) {
             backdrop.classList.remove('open');
             syncBodyLock();
+          }
+        });
+      });
+
+      // Pencereyi parmakla (veya başlığından fareyle) sürükleme.
+      // Aşağı çekince kapanır, yukarı çekince lastik gibi direnir ve yerine döner.
+      function enableDrag({ surface, scroller, isHandle, canDrag, start, move, release }) {
+        let drag = null;
+
+        const begin = (x, y, target, t) => {
+          if (!canDrag()) return;
+          drag = { x, y, lastY: y, lastT: t, speed: 0, offset: 0, active: false, handle: isHandle(target, y) };
+        };
+
+        // true dönerse hareket pencereye aittir; false ise içerik normal kayar
+        const update = (x, y, t) => {
+          if (!drag) return false;
+          const dx = x - drag.x;
+          const dy = y - drag.y;
+          if (!drag.active) {
+            if (dx === 0 && dy === 0) return false;
+            const fits = scroller.scrollHeight <= scroller.clientHeight + 1;
+            const mine = Math.abs(dy) > Math.abs(dx) &&
+              (drag.handle || fits || (dy > 0 && scroller.scrollTop <= 0));
+            if (!mine) {
+              // Başlıkta küçük bir titreme sürüklemeyi iptal etmesin
+              if (!drag.handle || Math.abs(dx) > 12) drag = null;
+              return false;
+            }
+            drag.active = true;
+            // Tek hamlelik hızlı savurmada da hız bilinsin
+            drag.speed = dy / Math.max(1, t - drag.lastT);
+            drag.lastT = t;
+            drag.y = drag.lastY = y;
+            start();
+            return true;
+          }
+          const dt = Math.max(1, t - drag.lastT);
+          const now = (y - drag.lastY) / dt;
+          drag.speed = drag.speed === 0 ? now : 0.6 * now + 0.4 * drag.speed;
+          drag.lastY = y;
+          drag.lastT = t;
+          drag.offset = dy > 0 ? dy : -40 * (1 - Math.exp(dy / 90));
+          move(drag.offset);
+          return true;
+        };
+
+        const end = (t, cancelled) => {
+          const done = drag;
+          drag = null;
+          if (!done || !done.active) return;
+          // Parmak durup beklediyse eski hız sayılmaz
+          const speed = t - done.lastT > 90 ? 0 : done.speed;
+          const close = !cancelled && done.offset >= 0 && speed > -0.2 &&
+            (speed > 0.5 || done.offset > Math.min(180, scroller.clientHeight * 0.3));
+          release(close, done.offset, speed);
+        };
+
+        surface.addEventListener('touchstart', e => {
+          if (e.touches.length > 1) {
+            end(e.timeStamp, true);
+            return;
+          }
+          begin(e.touches[0].clientX, e.touches[0].clientY, e.target, e.timeStamp);
+        }, { passive: true });
+        surface.addEventListener('touchmove', e => {
+          if (update(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp) && e.cancelable) e.preventDefault();
+        }, { passive: false });
+        surface.addEventListener('touchend', e => end(e.timeStamp, false), { passive: true });
+        surface.addEventListener('touchcancel', e => end(e.timeStamp, true), { passive: true });
+
+        surface.addEventListener('pointerdown', e => {
+          if (e.pointerType !== 'mouse' || e.button !== 0 || !isHandle(e.target, e.clientY) || e.target.closest('button')) return;
+          begin(e.clientX, e.clientY, e.target, e.timeStamp);
+          e.target.setPointerCapture(e.pointerId);
+        });
+        surface.addEventListener('pointermove', e => {
+          if (e.pointerType === 'mouse') update(e.clientX, e.clientY, e.timeStamp);
+        });
+        surface.addEventListener('pointerup', e => {
+          if (e.pointerType === 'mouse') end(e.timeStamp, false);
+        });
+        surface.addEventListener('pointercancel', e => {
+          if (e.pointerType === 'mouse') end(e.timeStamp, true);
+        });
+      }
+
+      // Kalan yolu parmağın hızıyla tamamla
+      function closeDuration(distance, speed) {
+        return Math.round(Math.max(160, Math.min(340, distance / Math.max(speed, 1.4))));
+      }
+
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        const sheet = backdrop.querySelector('.sheet');
+        const dim = document.createElement('div');
+        dim.className = 'sheet-dim';
+        backdrop.prepend(dim);
+
+        enableDrag({
+          surface: sheet,
+          scroller: sheet,
+          // Tutamak, başlık ve aralarındaki boşluk
+          isHandle: (target, y) => y <= sheet.querySelector('.sheet-header').getBoundingClientRect().bottom,
+          canDrag: () => backdrop.classList.contains('open'),
+          start: () => backdrop.classList.add('dragging'),
+          move: offset => {
+            sheet.style.transform = `translate3d(0, ${offset}px, 0)`;
+            dim.style.opacity = String(1 - Math.max(0, offset) / sheet.offsetHeight * 0.9);
+          },
+          release: (close, offset, speed) => {
+            backdrop.classList.remove('dragging');
+            sheet.style.transform = '';
+            dim.style.opacity = '';
+            if (close) {
+              sheet.style.transitionDuration = `${closeDuration(sheet.offsetHeight - offset, speed)}ms`;
+              closeModal(backdrop.id);
+            }
           }
         });
       });
@@ -3624,7 +3799,7 @@
       // Aylık fatura: fiş tek bir görsele çizilir; animasyon ve kaydetme aynı görseli kullanır
       const RECEIPT_WIDTH = 300;
       const RECEIPT_SCALE = 3;
-      const RECEIPT_FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+      const RECEIPT_FONT = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
       const elReceipt = document.getElementById('receipt-dialog');
       const elReceiptScroll = document.getElementById('receipt-scroll');
       const elReceiptStage = document.getElementById('receipt-stage');
@@ -3680,6 +3855,10 @@
 
       async function drawReceipt(data) {
         const icons = await Promise.all(data.rows.map(row => loadSvg(row.svg)));
+        // Tuval, font inmeden çizilirse yedek fontta kalır
+        if (document.fonts) {
+          await Promise.all([500, 600, 700].map(w => document.fonts.load(`${w} 13px Inter`, 'Aığ₺'))).catch(() => {});
+        }
         const W = RECEIPT_WIDTH;
         const L = 22;
         const R = W - 22;
@@ -3991,13 +4170,64 @@
         }
       }
 
-      function closeReceipt() {
-        const fade = elReceipt.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
-        fade.onfinish = () => {
+      let receiptClosing = false;
+      function closeReceipt(offset = 0, speed = 0) {
+        if (receiptClosing) return;
+        receiptClosing = true;
+        if (receiptRun) finishReceipt();
+        const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const height = elReceipt.clientHeight;
+        const timing = {
+          duration: still ? 1 : (speed > 0 ? closeDuration(height - offset, speed) : 340),
+          easing: speed > 0 ? 'ease-out' : 'cubic-bezier(0.4, 0, 0.7, 0.6)',
+          fill: 'forwards'
+        };
+        const dim = document.getElementById('receipt-dim');
+        const actions = document.getElementById('receipt-actions');
+        const runs = [
+          elReceiptScroll.animate([{ transform: `translateY(${offset}px)` }, { transform: `translateY(${height}px)` }], timing),
+          dim.animate([{ opacity: getComputedStyle(dim).opacity }, { opacity: 0 }], timing),
+          actions.animate([{ opacity: getComputedStyle(actions).opacity }, { opacity: 0 }], timing)
+        ];
+        runs[0].onfinish = () => {
           elReceipt.close();
-          fade.cancel();
+          runs.forEach(run => run.cancel());
+          elReceiptScroll.style.transform = dim.style.opacity = actions.style.opacity = '';
+          receiptClosing = false;
         };
       }
+
+      elReceipt.addEventListener('cancel', e => {
+        e.preventDefault();
+        closeReceipt();
+      });
+
+      enableDrag({
+        surface: elReceipt,
+        scroller: elReceiptScroll,
+        isHandle: target => target.tagName === 'CANVAS' && elReceiptScroll.scrollHeight <= elReceiptScroll.clientHeight + 1,
+        canDrag: () => !receiptRun && !receiptClosing,
+        start: () => elReceiptScroll.getAnimations().forEach(a => a.cancel()),
+        move: offset => {
+          const shown = 1 - Math.max(0, offset) / elReceipt.clientHeight;
+          elReceiptScroll.style.transform = `translateY(${offset}px)`;
+          document.getElementById('receipt-dim').style.opacity = String(shown);
+          document.getElementById('receipt-actions').style.opacity = String(Math.max(0, 1 - Math.abs(offset) / 160));
+        },
+        release: (close, offset, speed) => {
+          if (close) {
+            closeReceipt(offset, Math.max(speed, 0.01));
+            return;
+          }
+          const dim = document.getElementById('receipt-dim');
+          const actions = document.getElementById('receipt-actions');
+          const timing = { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+          dim.animate([{ opacity: getComputedStyle(dim).opacity }, { opacity: 1 }], timing);
+          actions.animate([{ opacity: getComputedStyle(actions).opacity }, { opacity: 1 }], timing);
+          elReceiptScroll.animate([{ transform: `translateY(${offset}px)` }, { transform: 'none' }], timing);
+          elReceiptScroll.style.transform = dim.style.opacity = actions.style.opacity = '';
+        }
+      });
 
       elReceipt.addEventListener('close', () => {
         if (receiptRun) cancelAnimationFrame(receiptRun.frame);
@@ -4015,7 +4245,7 @@
       });
 
       document.getElementById('btn-receipt').addEventListener('click', openReceipt);
-      document.getElementById('btn-receipt-close').addEventListener('click', closeReceipt);
+      document.getElementById('btn-receipt-close').addEventListener('click', () => closeReceipt());
 
       // Telefonda paylaşım menüsü ("Görüntüyü Kaydet"), bilgisayarda doğrudan indirme
       document.getElementById('btn-receipt-save').addEventListener('click', async () => {
