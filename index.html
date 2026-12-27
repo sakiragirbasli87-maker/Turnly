@@ -1134,14 +1134,25 @@
     /* İlk açılıştaki tanıtım penceresi */
     .welcome {
       --welcome-soft: #52525b;
-      width: min(100% - 32px, 348px);
-      max-height: calc(100% - 24px);
+      width: min(100% - 40px, 348px);
+      max-width: none;
+      max-height: none;
       margin: auto;
-      padding: 26px 20px 18px;
+      padding: 0;
       border: none;
+      background: none;
+      color: var(--text-primary);
+      overflow: visible;
+      outline: none;
+    }
+
+    .welcome-card {
+      position: relative;
+      max-height: calc(100vh - 24px);
+      max-height: calc(100dvh - 24px);
+      padding: 26px 20px 18px;
       border-radius: 34px;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.76), rgba(248, 248, 251, 0.6) 50%, rgba(255, 255, 255, 0.72));
-      color: var(--text-primary);
       -webkit-backdrop-filter: blur(22px) saturate(190%);
       backdrop-filter: blur(22px) saturate(190%);
       /* Işık alan kenar: sol üst ve sağ alt */
@@ -1152,16 +1163,56 @@
         0 24px 70px rgba(0, 0, 0, 0.32);
       overflow-y: auto;
       overscroll-behavior: contain;
-      outline: none;
     }
 
     [data-theme="dark"] .welcome {
       --welcome-soft: #c5cbd6;
+    }
+
+    [data-theme="dark"] .welcome-card {
       background: linear-gradient(180deg, rgba(67, 76, 92, 0.68), rgba(32, 40, 56, 0.62) 50%, rgba(55, 64, 82, 0.68));
     }
 
-    .welcome[open] {
+    .welcome[open] .welcome-card {
       animation: welcomeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Kenarlara iliştirilmiş servis simgeleri: yarısı pencerenin dışında */
+    .welcome-brand {
+      position: absolute;
+      z-index: 1;
+      top: var(--y);
+      width: 30px;
+      height: 30px;
+      margin: -15px;
+      border-radius: 9px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1.5px var(--card-ring), 0 5px 12px rgba(0, 0, 0, 0.3);
+      transform: rotate(var(--tilt));
+      pointer-events: none;
+    }
+
+    .welcome-brand.left {
+      left: 0;
+    }
+
+    .welcome-brand.right {
+      right: 0;
+    }
+
+    .welcome-brand svg {
+      display: block;
+    }
+
+    .welcome[open] .welcome-brand {
+      animation: welcomeBrandIn 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) var(--wait) backwards;
+    }
+
+    @keyframes welcomeBrandIn {
+      from {
+        opacity: 0;
+        transform: scale(0.3);
+      }
     }
 
     .welcome::backdrop {
@@ -1303,8 +1354,8 @@
     }
 
     @media (prefers-reduced-transparency: reduce) {
-      .welcome,
-      [data-theme="dark"] .welcome {
+      .welcome-card,
+      [data-theme="dark"] .welcome-card {
         background: var(--bg-sheet);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
@@ -1312,7 +1363,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .welcome[open],
+      .welcome[open] .welcome-card,
+      .welcome[open] .welcome-brand,
       .welcome::backdrop {
         animation: none;
       }
@@ -2710,27 +2762,30 @@
 
   <!-- First-run Welcome -->
   <dialog class="welcome" id="welcome" aria-labelledby="welcome-title" tabindex="-1">
-    <button type="button" class="icon-btn lang-btn" id="btn-welcome-lang" title="Dili değiştir" aria-label="Dil: Türkçe. İngilizceye geç"></button>
-    <img class="welcome-logo" src="./icon-192.png" width="60" height="60" alt="">
-    <h2 id="welcome-title">Turnly'ye hoş geldin</h2>
-    <p class="welcome-lead">Bütün aboneliklerin tek takvimde. Neyi, ne zaman, ne kadar ödeyeceğini gör.</p>
-    <ul class="welcome-steps">
-      <li>
-        <span class="welcome-icon" style="--icon-tone:#0a56d6"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
-        <div><strong>Artıya bas, aboneliğini ekle</strong><p>Netflix, Spotify gibi servislerin fiyatı hazır gelir.</p></div>
-      </li>
-      <li>
-        <span class="welcome-icon" style="--icon-tone:#15803d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <div><strong>Ödeyince işaretle</strong><p>Üstteki büyük tutar, bu ay ödeyeceğin kalanı gösterir.</p></div>
-      </li>
-      <li>
-        <span class="welcome-icon" style="--icon-tone:#c2410c"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v4M17 3v4M4 10h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></span>
-        <div><strong>Hatırlatma kur</strong><p>Aboneliğe bas, "Takvime ekle"yi seç. Telefonun sana haber versin.</p></div>
-      </li>
-    </ul>
-    <p class="welcome-note" id="welcome-note"></p>
-    <button type="button" class="welcome-btn main" id="btn-welcome-start"></button>
-    <button type="button" class="welcome-btn" id="btn-welcome-samples">Örneklerle dene</button>
+    <div id="welcome-brands" aria-hidden="true"></div>
+    <div class="welcome-card">
+      <button type="button" class="icon-btn lang-btn" id="btn-welcome-lang" title="Dili değiştir" aria-label="Dil: Türkçe. İngilizceye geç"></button>
+      <img class="welcome-logo" src="./icon-192.png" width="60" height="60" alt="">
+      <h2 id="welcome-title">Turnly'ye hoş geldin</h2>
+      <p class="welcome-lead">Bütün aboneliklerin tek takvimde. Neyi, ne zaman, ne kadar ödeyeceğini gör.</p>
+      <ul class="welcome-steps">
+        <li>
+          <span class="welcome-icon" style="--icon-tone:#0a56d6"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+          <div><strong>Artıya bas, aboneliğini ekle</strong><p>Netflix, Spotify gibi servislerin fiyatı hazır gelir.</p></div>
+        </li>
+        <li>
+          <span class="welcome-icon" style="--icon-tone:#15803d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <div><strong>Ödeyince işaretle</strong><p>Üstteki büyük tutar, bu ay ödeyeceğin kalanı gösterir.</p></div>
+        </li>
+        <li>
+          <span class="welcome-icon" style="--icon-tone:#c2410c"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v4M17 3v4M4 10h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></span>
+          <div><strong>Hatırlatma kur</strong><p>Aboneliğe bas, "Takvime ekle"yi seç. Telefonun sana haber versin.</p></div>
+        </li>
+      </ul>
+      <p class="welcome-note" id="welcome-note"></p>
+      <button type="button" class="welcome-btn main" id="btn-welcome-start"></button>
+      <button type="button" class="welcome-btn" id="btn-welcome-samples">Örneklerle dene</button>
+    </div>
   </dialog>
 
   <!-- Subscription Quick Menu -->
@@ -5771,6 +5826,19 @@
       const elWelcomeLang = document.getElementById('btn-welcome-lang');
       elWelcomeLang.innerHTML = document.getElementById('btn-lang').innerHTML;
 
+      const elWelcomeCard = elWelcome.querySelector('.welcome-card');
+
+      // [servis, yükseklik, eğim]
+      const WELCOME_BRANDS = {
+        left: [['netflix', 9, -12], ['chatgpt', 30, 9], ['icloud', 53, -8], ['disney', 77, 11]],
+        right: [['spotify', 20, 10], ['claude', 42, -9], ['youtube', 65, 12], ['googleone', 88, -10]]
+      };
+      const elWelcomeBrands = document.getElementById('welcome-brands');
+      elWelcomeBrands.innerHTML = Object.entries(WELCOME_BRANDS).map(([side, brands]) =>
+        brands.map(([key, y, tilt], i) =>
+          `<div class="welcome-brand ${side}" style="--y:${y}%; --tilt:${tilt}deg; --wait:${0.22 + i * 0.08}s">${BRAND_ICONS[key].svg}</div>`
+        ).join('')).join('');
+
       function renderWelcome() {
         document.getElementById('welcome-note').textContent = isFirstRun
           ? tr('Arkada gördüğün abonelikler örnektir. Kayıtların yalnızca bu cihazda saklanır.')
@@ -5782,19 +5850,19 @@
       function openWelcome() {
         renderWelcome();
         elWelcome.showModal();
-        elWelcome.scrollTop = 0;
+        elWelcomeCard.scrollTop = 0;
         elWelcome.focus({ preventScroll: true });
       }
 
       function closeWelcome() {
         const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const fade = elWelcome.animate(
+        const fades = [elWelcomeCard, elWelcomeBrands].map(el => el.animate(
           [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(16px) scale(0.96)' }],
           { duration: still ? 0 : 200, easing: 'ease-in', fill: 'forwards' }
-        );
-        fade.onfinish = () => {
+        ));
+        fades[0].onfinish = () => {
           elWelcome.close();
-          fade.cancel();
+          fades.forEach(fade => fade.cancel());
         };
       }
 
