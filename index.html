@@ -1961,6 +1961,10 @@
       background: var(--bg-stat);
     }
 
+    .lang-segment {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
     .theme-seg-btn {
       border: none;
       background: transparent;
@@ -2427,6 +2431,14 @@
       </div>
 
       <div class="form-group">
+        <div class="form-label">Dil / Language</div>
+        <div class="theme-segment lang-segment" id="lang-segment" role="group" aria-label="Dil / Language">
+          <button type="button" class="theme-seg-btn" data-lang="tr" lang="tr">Türkçe</button>
+          <button type="button" class="theme-seg-btn" data-lang="en" lang="en">English</button>
+        </div>
+      </div>
+
+      <div class="form-group">
         <label class="form-label" for="setting-currency">Varsayılan para birimi</label>
         <select class="form-select" id="setting-currency">
           <option value="TRY">₺ — Türk Lirası (TRY)</option>
@@ -2507,17 +2519,233 @@
 
   <script>
     (() => {
-      const MONTHS_TR = [
-        'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
-        'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
-      ];
-      const MONTHS_SHORT_TR = [
-        'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz',
-        'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'
-      ];
-      const DAYS_TR = [
-        'Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'
-      ];
+      const NAMES = {
+        tr: {
+          months: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+          monthsShort: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'],
+          days: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi']
+        },
+        en: {
+          months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+          monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+        }
+      };
+
+      // İngilizce karşılıklar; anahtar uygulamadaki Türkçe metindir
+      const EN = {
+        'Turnly — Abonelik Takipçisi': 'Turnly — Subscription Tracker',
+        'Özet ve ayarlar': 'Summary and settings',
+        'Bu ay kalan': 'Left this month',
+        'Bu aya dön': 'Back to this month',
+        'Abonelik takvimi': 'Subscription calendar',
+        'Önceki ay': 'Previous month',
+        'Sonraki ay': 'Next month',
+        'Pzt': 'Mon',
+        'Sal': 'Tue',
+        'Çar': 'Wed',
+        'Per': 'Thu',
+        'Cum': 'Fri',
+        'Cmt': 'Sat',
+        'Paz': 'Sun',
+        'Yaklaşanlar': 'Upcoming',
+        'Geçenler': 'Past',
+        'Sıralama ölçütü': 'Sort by',
+        'Tarihe göre': 'By date',
+        'Tutar (Yüksek)': 'Amount (high)',
+        'Tutar (Düşük)': 'Amount (low)',
+        'İsme göre': 'By name',
+        'Hızlı işlemler': 'Quick actions',
+        'Ücretler': 'Prices',
+        'Yeni abonelik ekle': 'Add a subscription',
+        'Aylık fatura çıkar': 'Print monthly receipt',
+        'Fatura': 'Receipt',
+        'Abonelik Ekle': 'Add Subscription',
+        'Kapat': 'Close',
+        'Plan seç': 'Choose a plan',
+        'Aralık 2026': 'December 2026',
+        'Resmî / güncel kaynakta kontrol et ↗': 'Check the source for current prices ↗',
+        'Abonelik adı': 'Subscription name',
+        'Örn. Spotify, Netflix': 'E.g. Spotify, Netflix',
+        'Tutar': 'Amount',
+        'Para birimi': 'Currency',
+        'Döngü': 'Billing cycle',
+        'Aylık': 'Monthly',
+        'Yıllık': 'Yearly',
+        'Kategori': 'Category',
+        'Eğlence': 'Entertainment',
+        'Üretkenlik': 'Productivity',
+        'Bulut': 'Cloud',
+        'Tasarım': 'Design',
+        'Yapay Zeka': 'AI',
+        'Diğer': 'Other',
+        'Yenileme günü (1-31)': 'Renewal day (1-31)',
+        'Yenileme ayı': 'Renewal month',
+        'Hatırlatma': 'Reminder',
+        '1 gün önce': '1 day before',
+        '3 gün önce': '3 days before',
+        '1 hafta önce': '1 week before',
+        'Kapalı': 'Off',
+        'Süre gelince ödeme ana ekrandaki listede mavi yazıyla öne çıkar. Telefona bildirim gönderilmez, bildirim için ödemeyi takvimine ekle.': 'When the time comes, the payment stands out in blue on the home screen list. No phone notification is sent. To get one, add the payment to your calendar.',
+        'Takvime ekle': 'Add to calendar',
+        'Telefon takvimi': 'Phone calendar',
+        'Google Takvim': 'Google Calendar',
+        'Telefon takvimi seçeneği bir dosya indirir, dosyayı açıp kaydet. Google Takvim seçeneği abonelik adını ve tutarını Google\'a gönderir, bildirim zamanını orada seçersin.': 'Phone calendar downloads a file. Open it and save. Google Calendar sends the subscription name and amount to Google, and you choose the notification time there.',
+        'Simge rengi (özel)': 'Icon color (custom)',
+        'Not (isteğe bağlı)': 'Note (optional)',
+        'Örn. Aile planı, ortak hesap': 'E.g. family plan, shared account',
+        'Kaydet': 'Save',
+        'Ödendi işaretle': 'Mark as paid',
+        'Ödenmedi yap': 'Mark as unpaid',
+        'Sil': 'Delete',
+        'Düzenle': 'Edit',
+        'Gün Detayı': 'Day details',
+        'Bu güne abonelik ekle': 'Add a subscription on this day',
+        'Ücret sıralaması': 'Sort prices',
+        'Yüksekten düşüğe': 'High to low',
+        'Düşükten yükseğe': 'Low to high',
+        'Gruplama': 'Group by',
+        'Servisler': 'Services',
+        'Kategoriler': 'Categories',
+        'Aylar': 'Months',
+        'Özet & Ayarlar': 'Summary & Settings',
+        'Aylık ortalama': 'Monthly average',
+        'Yıllık tahmin': 'Yearly estimate',
+        'Görünüm / Tema': 'Appearance',
+        'Tema seçimi': 'Theme',
+        'Sistem': 'System',
+        'Açık': 'Light',
+        'Karanlık': 'Dark',
+        'Varsayılan para birimi': 'Default currency',
+        '₺ — Türk Lirası (TRY)': '₺ — Turkish lira (TRY)',
+        '$ — ABD Doları (USD)': '$ — US dollar (USD)',
+        'Kullanılan kur': 'Exchange rate used',
+        'Ana ekrana ekle': 'Add to home screen',
+        'Turnly\'yi telefonuna uygulama gibi yükleyebilirsin: iPhone\'da': 'You can install Turnly on your phone like an app. On iPhone:',
+        'Paylaş → Ana Ekrana Ekle': 'Share → Add to Home Screen',
+        ', Android\'de': '. On Android:',
+        'Menü → Uygulamayı yükle': 'Menu → Install app',
+        '. Aboneliklerin yalnızca bu cihazda saklanır, arada yedek al.': '. Your subscriptions are stored only on this device, so back them up now and then.',
+        'Uygulamayı Yükle': 'Install App',
+        'Yedek al': 'Back up',
+        'Yedeği geri yükle': 'Restore backup',
+        'Örnek verileri yükle': 'Load sample data',
+        'Örnekleri sil': 'Delete samples',
+        'Her şeyi sil': 'Delete everything',
+        'Aylık fatura': 'Monthly receipt',
+        'Görseli kaydet': 'Save image',
+        '{date} kuru': 'rate of {date}',
+        'Kur alınıyor…': 'Getting the exchange rate…',
+        'Kur alınamadı. İnternete bağlıyken ayarları yeniden aç.': 'Could not get the exchange rate. Reopen settings when you are online.',
+        'Türk lirası': 'Turkish lira',
+        'Dolar': 'US dollar',
+        'Euro': 'Euro',
+        '{date} kuru. Dövizli abonelikler bu kurla çevrilir.': 'Rate of {date}. Subscriptions in other currencies are converted at this rate.',
+        '{name} ödendi': '{name} paid',
+        '{name} ödenmedi': '{name} not paid',
+        'Bugün': 'Today',
+        'Yarın': 'Tomorrow',
+        'Dün': 'Yesterday',
+        '{n} gün sonra': 'In {n} days',
+        '{month} ayında ödendi': 'Paid in {month}',
+        '{month} ayı toplamı': 'Total for {month}',
+        '{month} ayında ödenecek': 'Due in {month}',
+        'Gelecek ay: {name}': 'Next month: {name}',
+        '{month} ayında kayıtlı abonelik yok.': 'No subscriptions in {month}.',
+        'Bu ay yaklaşan ödeme yok.': 'No upcoming payments this month.',
+        'Ödenmedi': 'Unpaid',
+        'Renk {color}': 'Color {color}',
+        '{name} — Güncel plan fiyatları': '{name} — Current plan prices',
+        '{name} seçildi ({price})': '{name} selected ({price})',
+        'Aboneliği Düzenle': 'Edit Subscription',
+        'Değişiklikleri Kaydet': 'Save Changes',
+        'Aboneliği Ekle': 'Add Subscription',
+        'Abonelik güncellendi': 'Subscription updated',
+        'Abonelik eklendi': 'Subscription added',
+        'Abonelik': 'Subscription',
+        '{name} ödemesi': '{name} payment',
+        '{price}, her yıl. Turnly\'den eklendi.': '{price}, every year. Added from Turnly.',
+        '{price}, her ay. Turnly\'den eklendi.': '{price}, every month. Added from Turnly.',
+        'abonelik': 'subscription',
+        'odeme': 'payment',
+        'Dosya indirildi, açıp takvime kaydet': 'File downloaded. Open it to save',
+        'Abonelik silindi': 'Subscription deleted',
+        'Emin misin? Tekrar dokun': 'Are you sure? Tap again',
+        'Bu aya dönüldü': 'Back to this month',
+        'Bugüne geçildi': 'Back to today',
+        'Aylık ortalama, yılda {year}': 'Monthly average, {year} a year',
+        'Yıllık ücretler 12 aya bölünerek gösterilir.': 'Yearly prices are shown divided by 12 months.',
+        'Kur alınamadı; farklı para birimleri kendi içinde karşılaştırılır.': 'Could not get the exchange rate, so each currency is compared separately.',
+        'Henüz kayıtlı abonelik yok.': 'No subscriptions yet.',
+        'Sıralama: {sort}, {n} sütun': 'Sorted: {sort}, columns: {n}',
+        'Yazdırma: {date}': 'Printed: {date}',
+        'Her yıl': 'Yearly',
+        'Her ay': 'Monthly',
+        'Ödendi': 'Paid',
+        '{n} ödeme': '{n}',
+        'ÖDENDİ': 'PAID',
+        'KAYITLI': 'LOGGED',
+        'TURNLY · AYLIK FATURA': 'TURNLY · MONTHLY RECEIPT',
+        'Hizmet': 'Service',
+        'Toplam': 'Total',
+        'Ödeme sayısı': 'Payments',
+        'Gelecek ay': 'Next month',
+        '{code} · Bilgi amaçlıdır': '{code} · For information only',
+        '{month} ayında faturaya yazılacak abonelik yok': 'No subscriptions to put on a receipt for {month}',
+        '{title} aylık faturası': 'Monthly receipt for {title}',
+        'turnly-fatura': 'turnly-receipt',
+        '{amount} / ay ({pct}%)': '{amount} / month ({pct}%)',
+        'Varsayılan para birimi güncellendi': 'Default currency updated',
+        'abonelikler': 'subscriptions',
+        'Yedek dosyası indirildi': 'Backup file downloaded',
+        'Yedek geri yüklendi': 'Backup restored',
+        'Yedek dosyası okunamadı': 'Could not read the backup file',
+        'Kayıtların silinir! Tekrar dokun': 'Erases your data! Tap again',
+        'Örnek veriler yüklendi': 'Sample data loaded',
+        '{n} örnek abonelik silindi': 'Sample subscriptions deleted: {n}',
+        'Silinecek örnek veri yok': 'No sample data to delete',
+        'Tüm abonelikler silindi': 'All subscriptions deleted',
+        'Karanlık mod seçildi': 'Dark mode selected',
+        'Açık mod seçildi': 'Light mode selected',
+        'Sistem teması seçildi': 'System theme selected',
+        'Dil Türkçe oldu': 'Language set to English',
+        'Öğrenci': 'Student',
+        'Bireysel': 'Individual',
+        'Aile': 'Family',
+        'Temel': 'Basic',
+        'Standart': 'Standard',
+        'Reklamlı': 'With ads',
+        'Reklamsız': 'Ad-free',
+        'Reklamlı (Yıllık)': 'With ads (Yearly)',
+        'Reklamsız (Yıllık)': 'Ad-free (Yearly)',
+        'Reklamlı (İlk 3 ay)': 'With ads (First 3 months)',
+        'Reklamlı Temel': 'Basic with ads',
+        'Özel (4K)': 'Premium (4K)',
+        'Reklamsız Video (+59,90)': 'Ad-free video (+59.90)',
+        'Kampanyalı (İlk 3 ay)': 'Offer (First 3 months)',
+        'Aylık Paket': 'Monthly plan',
+        'Ücretsiz (Reklamlı)': 'Free (With ads)',
+        'Plus Standart': 'Plus Standard',
+        'Eğlence (Yıllık)': 'Entertainment (Yearly)',
+        'Eğlence (Aylık)': 'Entertainment (Monthly)',
+        'Spor Dünyası (Yıllık)': 'Spor Dünyası (Yearly)',
+        'Spor Dünyası (Aylık)': 'Spor Dünyası (Monthly)',
+        'Süper Lig (Sezonluk)': 'Süper Lig (Season)',
+        'Plus planı': 'Plus plan',
+        'Yedekleme planı': 'Backup plan'
+      };
+
+      let lang = 'tr';
+
+      function names() {
+        return NAMES[lang];
+      }
+
+      // Metni seçili dilde verir, {ad} yerlerine değerleri koyar. Karşılığı yoksa metin aynen kalır
+      function tr(text, values = {}) {
+        const found = lang === 'en' && Object.hasOwn(EN, text) ? EN[text] : text;
+        return found.replace(/\{(\w+)\}/g, (hole, key) => key in values ? values[key] : hole);
+      }
 
       const CUSTOM_COLORS = [
         '#111113', '#2563eb', '#16a34a', '#dc2626',
@@ -2927,12 +3155,12 @@
         const y = today.getFullYear();
         const m = today.getMonth();
         return withDefaults([
-          { id: 'sub-notion', name: 'Notion', price: 349.00, cycle: 'monthly', day: 2, month: m, category: 'Üretkenlik', iconKey: 'notion', color: '#111113', reminder: 1, notes: 'Plus planı', paidPeriods: {} },
+          { id: 'sub-notion', name: 'Notion', price: 349.00, cycle: 'monthly', day: 2, month: m, category: 'Üretkenlik', iconKey: 'notion', color: '#111113', reminder: 1, notes: tr('Plus planı'), paidPeriods: {} },
           { id: 'sub-google', name: 'Google One', price: 84.99, cycle: 'monthly', day: 6, month: m, category: 'Bulut', iconKey: 'googleone', color: '#2563eb', reminder: 1, notes: 'Basic 100 GB', paidPeriods: {} },
-          { id: 'sub-spotify', name: 'Spotify', price: 115.00, cycle: 'monthly', day: 18, month: m, category: 'Eğlence', iconKey: 'spotify', color: '#16a34a', reminder: 1, notes: 'Bireysel', paidPeriods: {} },
+          { id: 'sub-spotify', name: 'Spotify', price: 115.00, cycle: 'monthly', day: 18, month: m, category: 'Eğlence', iconKey: 'spotify', color: '#16a34a', reminder: 1, notes: tr('Bireysel'), paidPeriods: {} },
           { id: 'sub-figma', name: 'Figma', price: 499.00, cycle: 'monthly', day: 21, month: m, category: 'Tasarım', iconKey: 'figma', color: '#9333ea', reminder: 3, notes: 'Professional', paidPeriods: {} },
-          { id: 'sub-dropbox', name: 'Dropbox', price: 389.00, cycle: 'monthly', day: 24, month: m, category: 'Bulut', iconKey: 'dropbox', color: '#2563eb', reminder: 1, notes: 'Yedekleme planı', paidPeriods: {} },
-          { id: 'sub-netflix', name: 'Netflix', price: 259.99, cycle: 'monthly', day: 28, month: m, category: 'Eğlence', iconKey: 'netflix', color: '#dc2626', reminder: 1, notes: 'Temel', paidPeriods: {} }
+          { id: 'sub-dropbox', name: 'Dropbox', price: 389.00, cycle: 'monthly', day: 24, month: m, category: 'Bulut', iconKey: 'dropbox', color: '#2563eb', reminder: 1, notes: tr('Yedekleme planı'), paidPeriods: {} },
+          { id: 'sub-netflix', name: 'Netflix', price: 259.99, cycle: 'monthly', day: 28, month: m, category: 'Eğlence', iconKey: 'netflix', color: '#dc2626', reminder: 1, notes: tr('Temel'), paidPeriods: {} }
         ], 'TRY');
       }
 
@@ -2955,6 +3183,7 @@
             if (Array.isArray(parsed.subs)) {
               hasSavedState = true;
               const currency = CURRENCIES[parsed.currency] ? parsed.currency : 'TRY';
+              lang = parsed.lang === 'en' ? 'en' : 'tr';
               return {
                 subs: withDefaults(parsed.subs, currency),
                 currency,
@@ -2980,7 +3209,8 @@
             subs: state.subs,
             currency: state.currency,
             sortBy: state.sortBy,
-            theme: state.theme
+            theme: state.theme,
+            lang
           }));
         } catch (err) {
           // ignore storage errors
@@ -3021,14 +3251,15 @@
         }
       }
 
-      const moneyFormatters = {};
+      let moneyFormatters = {};
       function formatMoney(amount, code = state.currency) {
         const cfg = CURRENCIES[code] || CURRENCIES.TRY;
         try {
           if (!moneyFormatters[code]) {
-            moneyFormatters[code] = new Intl.NumberFormat(cfg.locale, {
+            moneyFormatters[code] = new Intl.NumberFormat(lang === 'en' ? 'en-US' : cfg.locale, {
               style: 'currency',
               currency: code,
+              currencyDisplay: lang === 'en' ? 'narrowSymbol' : 'symbol',
               minimumFractionDigits: 2,
               maximumFractionDigits: 2
             });
@@ -3148,7 +3379,7 @@
         const parts = Object.keys(CURRENCIES).filter(code => code !== state.currency &&
           state.subs.some(sub => sub.currency === code))
           .map(code => `${formatMoney(1, code)} = ${formatMoney(toLocal(1, code).price)}`);
-        return parts.length > 0 ? `${parts.join(' · ')} (${d} ${MONTHS_TR[m - 1]} ${y} kuru)` : '';
+        return parts.length > 0 ? `${parts.join(' · ')} (${tr('{date} kuru', { date: `${d} ${names().months[m - 1]} ${y}` })})` : '';
       }
 
       // Ayarlardaki kur kutusu. 1 birim çok küçük kalıyorsa oran ters yazılır (1 Dolar = ₺…)
@@ -3157,18 +3388,18 @@
         const note = document.getElementById('rate-date');
         if (!rates) {
           list.innerHTML = '';
-          note.textContent = ratesLoading ? 'Kur alınıyor…' : 'Kur alınamadı. İnternete bağlıyken ayarları yeniden aç.';
+          note.textContent = ratesLoading ? tr('Kur alınıyor…') : tr('Kur alınamadı. İnternete bağlıyken ayarları yeniden aç.');
           return;
         }
-        const names = { TRY: 'Türk lirası', USD: 'Dolar', EUR: 'Euro' };
+        const units = { TRY: tr('Türk lirası'), USD: tr('Dolar'), EUR: tr('Euro') };
         const base = state.currency;
         list.innerHTML = Object.keys(CURRENCIES).filter(code => code !== base).map(code => {
           const value = rates[base] / rates[code];
           const [from, to, amount] = value < 0.1 ? [base, code, 1 / value] : [code, base, value];
-          return `<div><dt>1 ${names[from]}</dt><dd>${formatMoney(amount, to)}</dd></div>`;
+          return `<div><dt>1 ${units[from]}</dt><dd>${formatMoney(amount, to)}</dd></div>`;
         }).join('');
         const [y, m, d] = rates.date.split('-').map(Number);
-        note.textContent = `${d} ${MONTHS_TR[m - 1]} ${y} kuru. Dövizli abonelikler bu kurla çevrilir.`;
+        note.textContent = tr('{date} kuru. Dövizli abonelikler bu kurla çevrilir.', { date: `${d} ${names().months[m - 1]} ${y}` });
       }
 
       // Kur bilinmiyorsa farklı para birimleri toplanmaz, ayrı tutulur
@@ -3227,7 +3458,7 @@
         sub.paidPeriods = { ...sub.paidPeriods, [periodKey(y, m)]: paid };
         saveState();
         renderAll();
-        showToast(paid ? `${sub.name} ödendi` : `${sub.name} ödenmedi`);
+        showToast(tr(paid ? '{name} ödendi' : '{name} ödenmedi', { name: sub.name }));
       }
 
       function renderBrandIcon(sub) {
@@ -3253,12 +3484,12 @@
       function formatRelativeDate(dateObj) {
         const diffMs = dateObj.getTime() - today.getTime();
         const diffDays = Math.round(diffMs / 86400000);
-        const shortDate = `${dateObj.getDate()} ${MONTHS_SHORT_TR[dateObj.getMonth()]}`;
-        const dayName = DAYS_TR[dateObj.getDay()];
+        const shortDate = `${dateObj.getDate()} ${names().monthsShort[dateObj.getMonth()]}`;
+        const dayName = names().days[dateObj.getDay()];
 
-        if (diffDays === 0) return `Bugün, ${shortDate}`;
-        if (diffDays === 1) return `Yarın, ${shortDate}`;
-        if (diffDays === -1) return `Dün, ${shortDate}`;
+        if (diffDays === 0) return `${tr('Bugün')}, ${shortDate}`;
+        if (diffDays === 1) return `${tr('Yarın')}, ${shortDate}`;
+        if (diffDays === -1) return `${tr('Dün')}, ${shortDate}`;
         return `${dayName}, ${shortDate}`;
       }
 
@@ -3325,7 +3556,7 @@
             const cards = subsHere.slice(0, 2);
             const extraCount = subsHere.length - cards.length;
             html += `
-              <button class="cal-cell ${isToday ? 'today' : ''}" data-day="${cellDay}" aria-label="${cellDay} ${MONTHS_TR[m]}: ${subsHere.map(x => escapeHtml(x.sub.name)).join(', ')}">
+              <button class="cal-cell ${isToday ? 'today' : ''}" data-day="${cellDay}" aria-label="${cellDay} ${names().months[m]}: ${subsHere.map(x => escapeHtml(x.sub.name)).join(', ')}">
                 <div class="cal-icon-wrap ${cards.length > 1 ? 'stack' : ''}">
                   ${cards.map(x => `<div class="brand-svg-box">${renderBrandIcon(x.sub)}</div>`).reverse().join('')}
                   <span class="cal-day-badge">${cellDay}</span>
@@ -3334,7 +3565,7 @@
               </button>`;
           } else {
             html += `
-              <button class="cal-cell ${outside ? 'outside' : ''} ${isToday ? 'today' : ''}" ${outside ? 'disabled' : `data-day="${cellDay}"`} aria-label="${cellDay} ${MONTHS_TR[m]}">
+              <button class="cal-cell ${outside ? 'outside' : ''} ${isToday ? 'today' : ''}" ${outside ? 'disabled' : `data-day="${cellDay}"`} aria-label="${cellDay} ${names().months[m]}">
                 <span class="cal-day-num">${cellDay}</span>
               </button>`;
           }
@@ -3343,7 +3574,7 @@
       }
 
       function renderCalendarContent(y, m) {
-        elCalTitle.innerHTML = `${MONTHS_TR[m]} <span>${y}</span>`;
+        elCalTitle.innerHTML = `${names().months[m]} <span>${y}</span>`;
         elCalGrid.innerHTML = buildCalendarGridHtml(y, m);
         setCalendarRows(y, m);
       }
@@ -3362,19 +3593,19 @@
               addTo(totals, item.sub.currency, item.sub.price);
             }
           }
-          label = 'Bu ay kalan';
+          label = tr('Bu ay kalan');
         } else if (isPastMonth) {
           for (const item of monthItems) {
             addTo(totals, item.sub.currency, item.sub.price);
           }
           label = monthItems.every(item => item.paid)
-            ? `${MONTHS_TR[viewMonth]} ayında ödendi`
-            : `${MONTHS_TR[viewMonth]} ayı toplamı`;
+            ? tr('{month} ayında ödendi', { month: names().months[viewMonth] })
+            : tr('{month} ayı toplamı', { month: names().months[viewMonth] });
         } else {
           for (const item of monthItems) {
             addTo(totals, item.sub.currency, item.sub.price);
           }
-          label = `${MONTHS_TR[viewMonth]} ayında ödenecek`;
+          label = tr('{month} ayında ödenecek', { month: names().months[viewMonth] });
         }
 
         const { main, extra } = splitTotals(totals);
@@ -3389,13 +3620,13 @@
       }
 
       function dueText(days) {
-        return days === 0 ? 'Bugün' : days === 1 ? 'Yarın' : `${days} gün sonra`;
+        return days === 0 ? tr('Bugün') : days === 1 ? tr('Yarın') : tr('{n} gün sonra', { n: days });
       }
 
       function dueHtml(sub, date) {
         const days = daysUntil(date);
         const now = days <= Number(sub.reminder ?? 1) && Number(sub.reminder ?? 1) > 0;
-        return `<span class="due-in ${now ? 'now' : ''}">${dueText(days)}</span> · ${date.getDate()} ${MONTHS_SHORT_TR[date.getMonth()]}`;
+        return `<span class="due-in ${now ? 'now' : ''}">${dueText(days)}</span> · ${date.getDate()} ${names().monthsShort[date.getMonth()]}`;
       }
 
       // Gelecek ayın ödemeleri bu ayın listesinde yoktur: hatırlatma süresi gelenleri,
@@ -3408,7 +3639,7 @@
         const due = items.filter(({ sub, date }) => daysUntil(date) <= Number(sub.reminder ?? 1));
         const shown = due.length > 0 ? due : hasUpcoming ? [] : items.slice(0, 1);
         return shown.map(({ sub, date }) =>
-          `<p class="list-note">Gelecek ay: ${escapeHtml(sub.name)}, ${dueHtml(sub, date)}</p>`).join('');
+          `<p class="list-note">${tr('Gelecek ay: {name}', { name: escapeHtml(sub.name) })}, ${dueHtml(sub, date)}</p>`).join('');
       }
 
       function renderList() {
@@ -3425,7 +3656,7 @@
             list.sort((a, b) => comparePrice(a.sub, b.sub, 1));
             break;
           case 'name':
-            list.sort((a, b) => a.sub.name.localeCompare(b.sub.name, 'tr'));
+            list.sort((a, b) => a.sub.name.localeCompare(b.sub.name, lang));
             break;
           case 'date':
           default:
@@ -3434,13 +3665,13 @@
         }
 
         const isPastMonth = viewYear * 12 + viewMonth < today.getFullYear() * 12 + today.getMonth();
-        elListTitle.textContent = isPastMonth ? 'Geçenler' : 'Yaklaşanlar';
+        elListTitle.textContent = isPastMonth ? tr('Geçenler') : tr('Yaklaşanlar');
 
         if (list.length === 0) {
           elSubList.innerHTML = `
             <div class="empty-state">
-              <div>${MONTHS_TR[viewMonth]} ayında kayıtlı abonelik yok.</div>
-              <button type="button" id="btn-empty-add">Yeni abonelik ekle</button>
+              <div>${tr('{month} ayında kayıtlı abonelik yok.', { month: names().months[viewMonth] })}</div>
+              <button type="button" id="btn-empty-add">${tr('Yeni abonelik ekle')}</button>
             </div>`;
           const emptyBtn = document.getElementById('btn-empty-add');
           if (emptyBtn) emptyBtn.addEventListener('click', () => openFormModal());
@@ -3456,9 +3687,9 @@
           return;
         }
         elSubList.innerHTML =
-          (upcoming.map(subRowHtml).join('') || '<p class="list-note">Bu ay yaklaşan ödeme yok.</p>') +
+          (upcoming.map(subRowHtml).join('') || `<p class="list-note">${tr('Bu ay yaklaşan ödeme yok.')}</p>`) +
           nextMonthNote(upcoming.some(item => !item.paid)) +
-          (past.length > 0 ? `<h2 class="upcoming-title list-section-title">Geçenler</h2>${past.map(subRowHtml).join('')}` : '');
+          (past.length > 0 ? `<h2 class="upcoming-title list-section-title">${tr('Geçenler')}</h2>${past.map(subRowHtml).join('')}` : '');
       }
 
       function subRowHtml({ sub, date, paid }) {
@@ -3472,13 +3703,13 @@
               <div class="sub-row-meta">
                 <div class="sub-row-name">
                   <span>${escapeHtml(sub.name)}</span>
-                  ${sub.cycle === 'yearly' ? '<span class="cycle-pill">Yıllık</span>' : ''}
+                  ${sub.cycle === 'yearly' ? `<span class="cycle-pill">${tr('Yıllık')}</span>` : ''}
                 </div>
-                <div class="sub-row-date">${overdue ? `<span class="overdue">Ödenmedi</span> · ${date.getDate()} ${MONTHS_SHORT_TR[date.getMonth()]}` : soon ? dueHtml(sub, date) : formatRelativeDate(date)}</div>
+                <div class="sub-row-date">${overdue ? `<span class="overdue">${tr('Ödenmedi')}</span> · ${date.getDate()} ${names().monthsShort[date.getMonth()]}` : soon ? dueHtml(sub, date) : formatRelativeDate(date)}</div>
               </div>
               ${priceHtml(sub)}
             </button>
-            <button type="button" class="paid-check" data-paid-id="${id}" aria-pressed="${paid}" aria-label="${escapeHtml(sub.name)} ödendi">
+            <button type="button" class="paid-check" data-paid-id="${id}" aria-pressed="${paid}" aria-label="${tr('{name} ödendi', { name: escapeHtml(sub.name) })}">
               <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
             </button>
           </div>`;
@@ -3514,15 +3745,14 @@
         // Prepare under sheet with next month preview
         elCalUnder.innerHTML = `
           <div class="cal-header">
-            <div class="cal-month-title">${MONTHS_TR[nextM]} <span>${nextY}</span></div>
+            <div class="cal-month-title">${names().months[nextM]} <span>${nextY}</span></div>
             <div class="cal-nav">
               <span class="cal-nav-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></span>
               <span class="cal-nav-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg></span>
             </div>
           </div>
           <div class="cal-weekdays">
-            <div class="cal-weekday">Pzt</div><div class="cal-weekday">Sal</div><div class="cal-weekday">Çar</div>
-            <div class="cal-weekday">Per</div><div class="cal-weekday">Cum</div><div class="cal-weekday">Cmt</div><div class="cal-weekday">Paz</div>
+            ${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map(day => `<div class="cal-weekday">${tr(day)}</div>`).join('')}
           </div>
           <div class="cal-grid">${buildCalendarGridHtml(nextY, nextM)}</div>`;
         elCalUnder.classList.add('show');
@@ -3726,9 +3956,6 @@
 
       // Populate form selectors
       function initFormUI() {
-        const monthSel = document.getElementById('field-month');
-        monthSel.innerHTML = MONTHS_TR.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
-
         const presetStrip = document.getElementById('preset-strip');
         presetStrip.innerHTML = Object.entries(BRAND_ICONS).map(([key, item]) => `
           <button type="button" class="preset-chip" data-preset="${key}">
@@ -3754,7 +3981,7 @@
               document.getElementById('field-price').value = preferred.price.toFixed(2);
               document.getElementById('field-currency').value = preferred.currency;
               document.getElementById('field-cycle').value = preferred.cycle;
-              document.getElementById('field-notes').value = preferred.name;
+              document.getElementById('field-notes').value = tr(preferred.name);
               toggleMonthField();
             } else {
               document.getElementById('field-price').value = preset.defaultPrice.toFixed(2);
@@ -3767,7 +3994,7 @@
 
         const colorDots = document.getElementById('color-dots');
         colorDots.innerHTML = CUSTOM_COLORS.map(c => `
-          <button type="button" class="color-dot" data-color="${c}" style="background:${c};" aria-label="Renk ${c}"></button>
+          <button type="button" class="color-dot" data-color="${c}" style="background:${c};" ></button>
         `).join('');
         colorDots.addEventListener('click', e => {
           const dot = e.target.closest('[data-color]');
@@ -3790,7 +4017,8 @@
       function formatPlanPrice(plan) {
         const sym = plan.currency === 'USD' ? '$' : plan.currency === 'EUR' ? '€' : '₺';
         const val = Number(plan.price);
-        const formatted = val % 1 === 0 ? val.toLocaleString('tr-TR') : val.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const locale = lang === 'en' ? 'en-US' : 'tr-TR';
+        const formatted = val % 1 === 0 ? val.toLocaleString(locale) : val.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         return `${sym}${formatted}`;
       }
 
@@ -3808,7 +4036,7 @@
         }
 
         const brandLabel = BRAND_ICONS[key] ? BRAND_ICONS[key].label : '';
-        titleEl.textContent = `${brandLabel} — Güncel plan fiyatları`;
+        titleEl.textContent = tr('{name} — Güncel plan fiyatları', { name: brandLabel });
         const currentPrice = parseFloat(document.getElementById('field-price').value);
         const currentCurrency = document.getElementById('field-currency').value;
         const currentCycle = document.getElementById('field-cycle').value;
@@ -3816,7 +4044,7 @@
         chipsEl.innerHTML = entry.plans.map((plan, idx) => {
           const isMatch = !isNaN(currentPrice) && Math.abs(currentPrice - plan.price) < 0.01 && currentCycle === plan.cycle && currentCurrency === plan.currency;
           return `<button type="button" class="plan-chip ${isMatch ? 'active' : ''}" data-plan-key="${key}" data-plan-idx="${idx}">
-            <span>${escapeHtml(plan.name)}</span>
+            <span>${escapeHtml(tr(plan.name))}</span>
             <span class="plan-chip-price">${formatPlanPrice(plan)}</span>
           </button>`;
         }).join('');
@@ -3844,12 +4072,12 @@
         document.getElementById('field-cycle').value = plan.cycle;
         toggleMonthField();
         const notesEl = document.getElementById('field-notes');
-        notesEl.value = plan.name;
+        notesEl.value = tr(plan.name);
 
         document.querySelectorAll('.plan-chip').forEach(c => c.classList.remove('active'));
         chip.classList.add('active');
 
-        showToast(`${plan.name} seçildi (${formatPlanPrice(plan)})`);
+        showToast(tr('{name} seçildi ({price})', { name: tr(plan.name), price: formatPlanPrice(plan) }));
       });
 
       function updatePresetSelection(key) {
@@ -3867,11 +4095,11 @@
 
       function openFormModal(sub = null, presetDay = null) {
         const isEdit = Boolean(sub);
-        document.getElementById('form-modal-title').textContent = isEdit ? 'Aboneliği Düzenle' : 'Abonelik Ekle';
+        document.getElementById('form-modal-title').textContent = isEdit ? tr('Aboneliği Düzenle') : tr('Abonelik Ekle');
         document.getElementById('edit-extra-actions').style.display = isEdit ? 'flex' : 'none';
         document.getElementById('calendar-export').hidden = !isEdit;
         showCalendarOptions(false);
-        document.getElementById('btn-save-sub').textContent = isEdit ? 'Değişiklikleri Kaydet' : 'Aboneliği Ekle';
+        document.getElementById('btn-save-sub').textContent = isEdit ? tr('Değişiklikleri Kaydet') : tr('Aboneliği Ekle');
 
         if (isEdit) {
           document.getElementById('field-id').value = sub.id;
@@ -3888,7 +4116,7 @@
           selectedCustomColor = sub.color || CUSTOM_COLORS[0];
 
           const paid = isSubPaid(sub, viewYear, viewMonth);
-          document.getElementById('btn-toggle-paid').textContent = paid ? 'Ödenmedi yap' : 'Ödendi işaretle';
+          document.getElementById('btn-toggle-paid').textContent = paid ? tr('Ödenmedi yap') : tr('Ödendi işaretle');
         } else {
           document.getElementById('field-id').value = '';
           document.getElementById('field-name').value = '';
@@ -3936,7 +4164,7 @@
               color: selectedCustomColor
             };
           }
-          showToast('Abonelik güncellendi');
+          showToast(tr('Abonelik güncellendi'));
         } else {
           state.subs.push({
             id: 'sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -3946,7 +4174,7 @@
             paidPeriods: {},
             paidBefore: dateKey(today)
           });
-          showToast('Abonelik eklendi');
+          showToast(tr('Abonelik eklendi'));
         }
 
         saveState();
@@ -3973,7 +4201,7 @@
         const value = id => document.getElementById(id).value;
         return {
           id: value('field-id'),
-          name: value('field-name').trim() || 'Abonelik',
+          name: value('field-name').trim() || tr('Abonelik'),
           price: parseFloat(value('field-price')) || 0,
           currency: value('field-currency'),
           cycle: value('field-cycle'),
@@ -4011,8 +4239,8 @@
       function calendarText(sub) {
         const price = formatMoney(sub.price, sub.currency).replace(/\u00a0/g, ' ');
         return {
-          title: `${sub.name} ödemesi`,
-          details: `${price}, ${sub.cycle === 'yearly' ? 'her yıl' : 'her ay'}. Turnly'den eklendi.`
+          title: tr('{name} ödemesi', { name: sub.name }),
+          details: tr(sub.cycle === 'yearly' ? '{price}, her yıl. Turnly\'den eklendi.' : '{price}, her ay. Turnly\'den eklendi.', { price })
         };
       }
 
@@ -4090,10 +4318,10 @@
         a.href = url;
         const slug = sub.name.toLowerCase().replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
           .replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/^-|-$/g, '');
-        a.download = `${slug || 'abonelik'}-odeme.ics`;
+        a.download = `${slug || tr('abonelik')}-${tr('odeme')}.ics`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
-        showToast('Dosya indirildi, açıp takvime kaydet');
+        showToast(tr('Dosya indirildi, açıp takvime kaydet'));
       }
 
       function openGoogleCalendar(sub) {
@@ -4107,7 +4335,7 @@
         state.subs = state.subs.filter(s => s.id !== id);
         saveState();
         renderAll();
-        showToast('Abonelik silindi');
+        showToast(tr('Abonelik silindi'));
       }
 
       document.getElementById('btn-delete-sub').addEventListener('click', () => {
@@ -4128,7 +4356,7 @@
 
       function setMenuDelete(armed) {
         menuDeleteArmed = armed;
-        document.getElementById('sub-menu-delete').textContent = armed ? 'Emin misin? Tekrar dokun' : 'Sil';
+        document.getElementById('sub-menu-delete').textContent = armed ? tr('Emin misin? Tekrar dokun') : tr('Sil');
       }
 
       // Basılan noktanın altına; yer yoksa üstüne. Ekran kenarına taşmaz
@@ -4160,8 +4388,8 @@
           : { x: box.left + box.width / 2, y: box.top + box.height / 2 };
         document.getElementById('sub-menu-icon').innerHTML = renderBrandIcon(sub);
         document.getElementById('sub-menu-name').textContent = sub.name;
-        document.getElementById('sub-menu-info').textContent = `${localPrice(sub)} · ${date.getDate()} ${MONTHS_TR[m]}`;
-        document.getElementById('sub-menu-paid').textContent = isSubPaid(sub, y, m) ? 'Ödenmedi yap' : 'Ödendi işaretle';
+        document.getElementById('sub-menu-info').textContent = `${localPrice(sub)} · ${date.getDate()} ${names().months[m]}`;
+        document.getElementById('sub-menu-paid').textContent = isSubPaid(sub, y, m) ? tr('Ödenmedi yap') : tr('Ödendi işaretle');
         setMenuCalendar(false);
         setMenuDelete(false);
         elSubMenu.showPopover();
@@ -4220,14 +4448,14 @@
           openSubMenu(matches[0].sub, matches[0].date, e);
         } else {
           activeDayForAdd = dayNum;
-          document.getElementById('day-modal-title').textContent = `${dayNum} ${MONTHS_TR[viewMonth]} ${viewYear}`;
+          document.getElementById('day-modal-title').textContent = `${dayNum} ${names().months[viewMonth]} ${viewYear}`;
           const listEl = document.getElementById('day-sheet-list');
           listEl.innerHTML = matches.map(item => `
             <button class="sub-row" data-day-sub-id="${escapeHtml(item.sub.id)}" style="background:var(--bg-stat);">
               <div class="sub-row-icon">${renderBrandIcon(item.sub)}</div>
               <div class="sub-row-meta">
                 <div class="sub-row-name">${escapeHtml(item.sub.name)}</div>
-                <div class="sub-row-date">${escapeHtml(item.sub.category || 'Diğer')}</div>
+                <div class="sub-row-date">${escapeHtml(tr(item.sub.category || 'Diğer'))}</div>
               </div>
               ${priceHtml(item.sub)}
             </button>
@@ -4290,7 +4518,7 @@
           viewYear = today.getFullYear();
           viewMonth = today.getMonth();
           renderAll();
-          showToast(isLater ? 'Bu aya dönüldü' : 'Bugüne geçildi');
+          showToast(isLater ? tr('Bu aya dönüldü') : tr('Bugüne geçildi'));
         }
       }
 
@@ -4414,7 +4642,7 @@
           const { price, currency } = toLocal(monthlyPrice(sub), sub.currency);
           const key = JSON.stringify([label, currency]);
           if (!groups.has(key)) {
-            groups.set(key, { label, price: 0, currency, icon: categoryIcon(label, 22), foot: 0 });
+            groups.set(key, { label: tr(label), price: 0, currency, icon: categoryIcon(label, 22), foot: 0 });
           }
           const group = groups.get(key);
           group.price += price;
@@ -4436,11 +4664,11 @@
           const codes = Object.keys(CURRENCIES).filter(c => totals[c] > 0);
           for (const currency of codes.length > 0 ? codes : [state.currency]) {
             items.push({
-              label: MONTHS_TR[m],
+              label: names().months[m],
               order: i,
               price: totals[currency] || 0,
               currency,
-              icon: MONTHS_SHORT_TR[m],
+              icon: names().monthsShort[m],
               foot: y,
               onClick: () => {
                 viewYear = y;
@@ -4457,7 +4685,7 @@
         const by = priceSorts[priceTab];
         priceItems.sort((a, b) => {
           if (by !== 'label') return comparePrice(a, b, by === 'asc' ? 1 : -1);
-          return priceTab === 'months' ? a.order - b.order : a.label.localeCompare(b.label, 'tr');
+          return priceTab === 'months' ? a.order - b.order : a.label.localeCompare(b.label, lang);
         });
       }
 
@@ -4472,12 +4700,12 @@
         const year = splitTotals(yearly);
         document.getElementById('price-total').textContent = month.main;
         document.getElementById('price-caption').textContent =
-          `${month.extra ? month.extra + ' · ' : ''}Aylık ortalama, yılda ${year.main}${year.extra ? ' ' + year.extra : ''}`;
+          `${month.extra ? month.extra + ' · ' : ''}${tr('Aylık ortalama, yılda {year}', { year: year.main + (year.extra ? ' ' + year.extra : '') })}`;
 
         document.querySelectorAll('.price-tab').forEach(tab => {
           tab.setAttribute('aria-pressed', String(tab.dataset.priceTab === priceTab));
         });
-        elPriceSort.options[2].textContent = priceTab === 'months' ? 'Tarihe göre' : 'İsme göre';
+        elPriceSort.options[2].textContent = priceTab === 'months' ? tr('Tarihe göre') : tr('İsme göre');
         elPriceSort.value = priceSorts[priceTab];
 
         priceItems = { services: getServiceItems, categories: getCategoryItems, months: getMonthItems }[priceTab]();
@@ -4485,10 +4713,10 @@
 
         const notes = [];
         if (priceTab !== 'months' && state.subs.some(sub => sub.cycle === 'yearly')) {
-          notes.push('Yıllık ücretler 12 aya bölünerek gösterilir.');
+          notes.push(tr('Yıllık ücretler 12 aya bölünerek gösterilir.'));
         }
         if (new Set(priceItems.map(item => item.currency)).size > 1) {
-          notes.push('Kur alınamadı; farklı para birimleri kendi içinde karşılaştırılır.');
+          notes.push(tr('Kur alınamadı; farklı para birimleri kendi içinde karşılaştırılır.'));
         } else if (rateText()) {
           notes.push(`${rateText()}.`);
         }
@@ -4496,7 +4724,7 @@
 
         elPriceCols.innerHTML = '';
         if (priceItems.length === 0) {
-          elPriceCols.innerHTML = '<div class="empty-state" style="flex:1; align-self:center;">Henüz kayıtlı abonelik yok.</div>';
+          elPriceCols.innerHTML = `<div class="empty-state" style="flex:1; align-self:center;">${tr('Henüz kayıtlı abonelik yok.')}</div>`;
           return;
         }
 
@@ -4557,7 +4785,7 @@
           });
         }
         document.getElementById('price-status').textContent =
-          `Sıralama: ${elPriceSort.selectedOptions[0].textContent}, ${priceItems.length} sütun`;
+          tr('Sıralama: {sort}, {n} sütun', { sort: elPriceSort.selectedOptions[0].textContent, n: priceItems.length });
       });
 
       // Aylık fatura: fiş tek bir görsele çizilir; animasyon ve kaydetme aynı görseli kullanır
@@ -4584,18 +4812,18 @@
         const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
         const nextTotals = monthTotals(next.getFullYear(), next.getMonth());
         return {
-          title: `${MONTHS_TR[m]} ${y}`,
-          printed: `Yazdırma: ${now.getDate()} ${MONTHS_TR[now.getMonth()]} ${now.getFullYear()}, ${clock}`,
+          title: `${names().months[m]} ${y}`,
+          printed: tr('Yazdırma: {date}', { date: `${now.getDate()} ${names().months[now.getMonth()]} ${now.getFullYear()}, ${clock}` }),
           rows: items.map(({ sub, date, paid }) => ({
             name: sub.name,
-            detail: `${date.getDate()} ${MONTHS_SHORT_TR[m]} · ${sub.cycle === 'yearly' ? 'Her yıl' : 'Her ay'}${paid ? ' · Ödendi' : ''}${originalPrice(sub) ? ` · ${originalPrice(sub)}` : ''}`,
+            detail: `${date.getDate()} ${names().monthsShort[m]} · ${sub.cycle === 'yearly' ? tr('Her yıl') : tr('Her ay')}${paid ? ` · ${tr('Ödendi')}` : ''}${originalPrice(sub) ? ` · ${originalPrice(sub)}` : ''}`,
             amount: localPrice(sub),
             svg: renderBrandIcon(sub)
           })),
           total: monthTotals(y, m),
-          count: `${items.length} ödeme`,
+          count: tr('{n} ödeme', { n: items.length }),
           next: [nextTotals.main, nextTotals.extra].filter(Boolean).join(' '),
-          stamp: items.every(item => item.paid) ? 'ÖDENDİ' : 'KAYITLI',
+          stamp: items.every(item => item.paid) ? tr('ÖDENDİ') : tr('KAYITLI'),
           code: `TN-${y}${String(m + 1).padStart(2, '0')}-${String(items.length).padStart(2, '0')}`
         };
       }
@@ -4672,16 +4900,16 @@
         const RED = '#d0483e';
 
         if ('letterSpacing' in ctx) ctx.letterSpacing = '1.6px';
-        text('TURNLY · AYLIK FATURA', W / 2, 28, 9, 600, SOFT, 'center');
-        const half = ctx.measureText('TURNLY · AYLIK FATURA').width / 2;
+        text(tr('TURNLY · AYLIK FATURA'), W / 2, 28, 9, 600, SOFT, 'center');
+        const half = ctx.measureText(tr('TURNLY · AYLIK FATURA')).width / 2;
         if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
         text('✦', W / 2 - half - 10, 28, 9, 600, RED, 'center');
         text('✦', W / 2 + half + 10, 28, 9, 600, RED, 'center');
         text(data.title, W / 2, 56, 23, 700, INK, 'center');
         text(data.printed, W / 2, 76, 10.5, 500, SOFT, 'center');
         rule(94);
-        text('Hizmet', L, 114, 10.5, 500, SOFT);
-        text('Tutar', R, 114, 10.5, 500, SOFT, 'right');
+        text(tr('Hizmet'), L, 114, 10.5, 500, SOFT);
+        text(tr('Tutar'), R, 114, 10.5, 500, SOFT, 'right');
 
         let y = 126;
         data.rows.forEach((row, i) => {
@@ -4705,17 +4933,17 @@
         y += 4;
         rule(y);
         y += 32;
-        text('Toplam', L, y, 12, 500, SOFT);
+        text(tr('Toplam'), L, y, 12, 500, SOFT);
         text(data.total.main, R, y, 23, 700, INK, 'right');
         if (data.total.extra) {
           y += 18;
           text(data.total.extra, R, y, 13, 600, INK, 'right');
         }
         y += 24;
-        text('Ödeme sayısı', L, y, 11.5, 500, SOFT);
+        text(tr('Ödeme sayısı'), L, y, 11.5, 500, SOFT);
         text(data.count, R, y, 11.5, 600, INK, 'right');
         y += 20;
-        text('Gelecek ay', L, y, 11.5, 500, SOFT);
+        text(tr('Gelecek ay'), L, y, 11.5, 500, SOFT);
         text(data.next, R, y, 11.5, 500, SOFT, 'right');
         y += 16;
         rule(y);
@@ -4730,7 +4958,7 @@
           ctx.fillRect(x, y, bar, 28);
           x += bar + 1.1 + ((seed >>> 20) % 2) * 0.7;
         }
-        text(data.code + ' · Bilgi amaçlıdır', L + 89, y + 43, 9, 500, SOFT, 'center');
+        text(tr('{code} · Bilgi amaçlıdır', { code: data.code }), L + 89, y + 43, 9, 500, SOFT, 'center');
 
         ctx.save();
         ctx.translate(R - 31, y + 14);
@@ -4897,7 +5125,7 @@
         if (elReceipt.open) return;
         const data = getReceiptData(viewYear, viewMonth);
         if (data.rows.length === 0) {
-          showToast(`${MONTHS_TR[viewMonth]} ayında faturaya yazılacak abonelik yok`);
+          showToast(tr('{month} ayında faturaya yazılacak abonelik yok', { month: names().months[viewMonth] }));
           return;
         }
         const button = document.getElementById('btn-receipt');
@@ -4907,17 +5135,17 @@
 
         paper.canvas.setAttribute('role', 'img');
         paper.canvas.setAttribute('aria-label', [
-          `${data.title} aylık faturası`,
+          tr('{title} aylık faturası', { title: data.title }),
           ...data.rows.map(row => `${row.name}, ${row.detail}, ${row.amount}`),
-          `Toplam ${data.total.main} ${data.total.extra}`,
-          `Gelecek ay ${data.next}`
+          `${tr('Toplam')} ${data.total.main} ${data.total.extra}`,
+          `${tr('Gelecek ay')} ${data.next}`
         ].join('. '));
         elReceiptScroll.replaceChildren(paper.canvas);
         elReceiptSlot.style.setProperty('--slot-width', `${RECEIPT_WIDTH + 44}px`);
 
         receiptFile = null;
         paper.canvas.toBlob(blob => {
-          if (blob) receiptFile = new File([blob], `turnly-fatura-${data.code}.png`, { type: 'image/png' });
+          if (blob) receiptFile = new File([blob], `${tr('turnly-fatura')}-${data.code}.png`, { type: 'image/png' });
         }, 'image/png');
 
         elReceipt.classList.add('printing');
@@ -5074,8 +5302,8 @@
           return `
             <div>
               <div class="cat-bar-head">
-                <span>${escapeHtml(cat)}</span>
-                <span>${formatMoney(price, currency)} / ay (${pct}%)</span>
+                <span>${escapeHtml(tr(cat))}</span>
+                <span>${tr('{amount} / ay ({pct}%)', { amount: formatMoney(price, currency), pct })}</span>
               </div>
               <div class="cat-bar-track">
                 <div class="cat-bar-fill" style="width:${pct}%"></div>
@@ -5095,7 +5323,7 @@
         saveState();
         renderAll();
         renderInfoStats();
-        showToast('Varsayılan para birimi güncellendi');
+        showToast(tr('Varsayılan para birimi güncellendi'));
       });
 
       document.getElementById('btn-export').addEventListener('click', () => {
@@ -5103,10 +5331,10 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `abonelikler-${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}.json`;
+        a.download = `${tr('abonelikler')}-${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}.json`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('Yedek dosyası indirildi');
+        showToast(tr('Yedek dosyası indirildi'));
       });
 
       document.getElementById('btn-import').addEventListener('click', () => {
@@ -5126,10 +5354,10 @@
               saveState();
               renderAll();
               renderInfoStats();
-              showToast('Yedek geri yüklendi');
+              showToast(tr('Yedek geri yüklendi'));
             }
           } catch (err) {
-            showToast('Yedek dosyası okunamadı');
+            showToast(tr('Yedek dosyası okunamadı'));
           }
         };
         reader.readAsText(file);
@@ -5145,11 +5373,11 @@
         const disarm = () => {
           clearTimeout(timer);
           timer = null;
-          btn.textContent = label;
+          btn.textContent = tr(label);
         };
         btn.addEventListener('click', () => {
           if (!timer && needsConfirm()) {
-            btn.textContent = question;
+            btn.textContent = tr(question);
             timer = setTimeout(disarm, 3000);
             return;
           }
@@ -5167,7 +5395,7 @@
           saveState();
           renderAll();
           renderInfoStats();
-          showToast('Örnek veriler yüklendi');
+          showToast(tr('Örnek veriler yüklendi'));
         }
       );
 
@@ -5178,7 +5406,7 @@
         saveState();
         renderAll();
         renderInfoStats();
-        showToast(removed > 0 ? `${removed} örnek abonelik silindi` : 'Silinecek örnek veri yok');
+        showToast(removed > 0 ? tr('{n} örnek abonelik silindi', { n: removed }) : tr('Silinecek örnek veri yok'));
       });
 
       confirmOnSecondTap(
@@ -5190,7 +5418,7 @@
           saveState();
           renderAll();
           renderInfoStats();
-          showToast('Tüm abonelikler silindi');
+          showToast(tr('Tüm abonelikler silindi'));
         }
       );
 
@@ -5217,7 +5445,7 @@
           ? (mediaDark && mediaDark.matches ? 'dark' : 'light')
           : themePref;
         document.documentElement.setAttribute('data-theme', resolved);
-        document.querySelectorAll('.theme-seg-btn').forEach(btn => {
+        document.querySelectorAll('#theme-segment .theme-seg-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.themeChoice === themePref);
         });
       }
@@ -5228,8 +5456,7 @@
         state.theme = btn.dataset.themeChoice;
         applyTheme(state.theme);
         saveState();
-        const label = state.theme === 'dark' ? 'Karanlık mod' : state.theme === 'light' ? 'Açık mod' : 'Sistem teması';
-        showToast(`${label} seçildi`);
+        showToast(tr(state.theme === 'dark' ? 'Karanlık mod seçildi' : state.theme === 'light' ? 'Açık mod seçildi' : 'Sistem teması seçildi'));
       });
 
       if (mediaDark && mediaDark.addEventListener) {
@@ -5238,13 +5465,67 @@
         });
       }
 
+      // Dil: sayfadaki sabit metinler bir kez toplanır, her dil değişiminde Türkçe aslından yazılır
+      const staticTexts = [];
+
+      function collectStaticTexts() {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          const key = node.data.trim().replace(/\s+/g, ' ');
+          if (!Object.hasOwn(EN, key)) continue;
+          const parent = node.parentElement;
+          if (parent.childNodes.length === 1) {
+            staticTexts.push(() => { parent.textContent = tr(key); });
+          } else {
+            const [, before, after] = node.data.match(/^(\s*)[^]*?(\s*)$/);
+            staticTexts.push(() => { node.data = before + tr(key) + after; });
+          }
+        }
+        for (const name of ['aria-label', 'title', 'placeholder']) {
+          document.querySelectorAll(`body [${name}]`).forEach(el => {
+            const key = el.getAttribute(name);
+            if (Object.hasOwn(EN, key)) staticTexts.push(() => el.setAttribute(name, tr(key)));
+          });
+        }
+        const pageTitle = document.title;
+        staticTexts.push(() => { document.title = tr(pageTitle); });
+      }
+
+      function applyLanguage() {
+        moneyFormatters = {};
+        document.documentElement.lang = lang;
+        staticTexts.forEach(write => write());
+        document.getElementById('field-month').innerHTML =
+          names().months.map((month, idx) => `<option value="${idx}">${month}</option>`).join('');
+        document.querySelectorAll('.color-dot').forEach(dot => {
+          dot.setAttribute('aria-label', tr('Renk {color}', { color: dot.dataset.color }));
+        });
+        document.querySelectorAll('#lang-segment [data-lang]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.lang === lang);
+          btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
+        });
+        renderAll();
+      }
+
+      document.getElementById('lang-segment').addEventListener('click', e => {
+        const btn = e.target.closest('[data-lang]');
+        if (!btn || btn.dataset.lang === lang) return;
+        lang = btn.dataset.lang;
+        applyLanguage();
+        renderInfoStats();
+        saveState();
+        showToast(tr('Dil Türkçe oldu'));
+      });
+
       // Initialize app
       // paidBefore tarihi bir kez yazılır; yoksa her açılışta ileri kayar
       if (hasSavedState) saveState();
       applyTheme(state.theme);
       initSpiralRings();
+      collectStaticTexts();
       initFormUI();
-      renderAll();
+      applyLanguage();
     })();
   </script>
 
