@@ -226,7 +226,7 @@
       background: none;
     }
 
-    /* Seçili dilin bayrağı */
+    /* Bayrak, basınca geçilecek dili gösterir */
     .flag {
       width: 24px;
       height: 16px;
@@ -234,8 +234,8 @@
       box-shadow: 0 0 0 1px var(--border-input);
     }
 
-    html:lang(tr) .flag-en,
-    html:lang(en) .flag-tr {
+    html:lang(tr) .flag-tr,
+    html:lang(en) .flag-en {
       display: none;
     }
 
@@ -273,7 +273,7 @@
     /* Hero Metric */
     .hero-metric {
       text-align: center;
-      padding: 42px 0 42px;
+      padding: 62px 0 22px;
       position: relative;
       z-index: 2;
     }
@@ -308,13 +308,11 @@
     }
 
     /* Akışın dışında: içi değişince takvim zıplamaz */
+    /* Bayrak ve ayarlarla aynı hizada, sol üstte */
     .hero-actions {
       position: absolute;
+      top: 13px;
       left: 0;
-      right: 0;
-      bottom: 6px;
-      display: flex;
-      justify-content: center;
     }
 
     .hero-pill {
@@ -1133,6 +1131,193 @@
       }
     }
 
+    /* İlk açılıştaki tanıtım penceresi */
+    .welcome {
+      --welcome-soft: #52525b;
+      width: min(100% - 32px, 348px);
+      max-height: calc(100% - 24px);
+      margin: auto;
+      padding: 26px 20px 18px;
+      border: none;
+      border-radius: 34px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.76), rgba(248, 248, 251, 0.6) 50%, rgba(255, 255, 255, 0.72));
+      color: var(--text-primary);
+      -webkit-backdrop-filter: blur(22px) saturate(190%);
+      backdrop-filter: blur(22px) saturate(190%);
+      /* Işık alan kenar: sol üst ve sağ alt */
+      box-shadow:
+        inset 1.5px 1.5px 1px -0.5px rgba(255, 255, 255, 0.75),
+        inset -1.5px -1.5px 1px -0.5px rgba(255, 255, 255, 0.4),
+        inset 0 0 0 1px var(--glass-edge),
+        0 24px 70px rgba(0, 0, 0, 0.32);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      outline: none;
+    }
+
+    [data-theme="dark"] .welcome {
+      --welcome-soft: #c5cbd6;
+      background: linear-gradient(180deg, rgba(67, 76, 92, 0.68), rgba(32, 40, 56, 0.62) 50%, rgba(55, 64, 82, 0.68));
+    }
+
+    .welcome[open] {
+      animation: welcomeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .welcome::backdrop {
+      background: rgba(6, 13, 26, 0.36);
+      animation: welcomeDim 0.3s ease;
+    }
+
+    html:has(.welcome[open]) {
+      overflow: hidden;
+    }
+
+    @keyframes welcomeIn {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.94);
+      }
+    }
+
+    @keyframes welcomeDim {
+      from {
+        opacity: 0;
+      }
+    }
+
+    .welcome .lang-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 48px;
+      height: 48px;
+    }
+
+    .welcome .lang-btn:hover {
+      background: none;
+    }
+
+    .welcome-logo {
+      display: block;
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 10px;
+    }
+
+    .welcome h2 {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    .welcome-lead {
+      margin: 6px 0 20px;
+      font-size: 14.5px;
+      line-height: 1.4;
+      color: var(--welcome-soft);
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    .welcome-steps {
+      display: grid;
+      gap: 16px;
+      margin: 0 0 18px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .welcome-steps li {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 13px;
+      align-items: center;
+    }
+
+    .welcome-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      color: #ffffff;
+      background:
+        radial-gradient(95% 62% at 50% -8%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0)),
+        var(--icon-tone);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .welcome-steps strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .welcome-steps p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--welcome-soft);
+    }
+
+    .welcome-note {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--welcome-soft);
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    .welcome-btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 24px;
+      background: none;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .welcome-btn.main {
+      background: linear-gradient(180deg, #2f6fe0, #0a4fc4);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px rgba(0, 79, 208, 0.32);
+    }
+
+    .welcome-btn:active {
+      transform: scale(0.97);
+    }
+
+    .welcome-btn[hidden] {
+      display: none;
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .welcome,
+      [data-theme="dark"] .welcome {
+        background: var(--bg-sheet);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .welcome[open],
+      .welcome::backdrop {
+        animation: none;
+      }
+    }
+
     /* Aylık fatura */
     .receipt-dialog {
       width: 100%;
@@ -1442,7 +1627,7 @@
 
     .empty-state {
       text-align: center;
-      padding: 28px 16px;
+      padding: 6px 16px 28px;
       color: var(--text-secondary);
       font-size: 13.5px;
     }
@@ -2491,6 +2676,8 @@
         <button type="button" class="btn-primary" id="btn-pwa-install" style="display:none; margin-top:10px; padding:10px;">Uygulamayı Yükle</button>
       </div>
 
+      <button type="button" class="btn-secondary" id="btn-show-welcome">Tanıtımı göster</button>
+
       <div class="divider"></div>
 
       <div class="btn-row">
@@ -2519,6 +2706,31 @@
       <button type="button" id="btn-receipt-close">Kapat</button>
       <button type="button" id="btn-receipt-save">Görseli kaydet</button>
     </div>
+  </dialog>
+
+  <!-- First-run Welcome -->
+  <dialog class="welcome" id="welcome" aria-labelledby="welcome-title" tabindex="-1">
+    <button type="button" class="icon-btn lang-btn" id="btn-welcome-lang" title="Dili değiştir" aria-label="Dil: Türkçe. İngilizceye geç"></button>
+    <img class="welcome-logo" src="./icon-192.png" width="60" height="60" alt="">
+    <h2 id="welcome-title">Turnly'ye hoş geldin</h2>
+    <p class="welcome-lead">Bütün aboneliklerin tek takvimde. Neyi, ne zaman, ne kadar ödeyeceğini gör.</p>
+    <ul class="welcome-steps">
+      <li>
+        <span class="welcome-icon" style="--icon-tone:#0a56d6"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+        <div><strong>Artıya bas, aboneliğini ekle</strong><p>Netflix, Spotify gibi servislerin fiyatı hazır gelir.</p></div>
+      </li>
+      <li>
+        <span class="welcome-icon" style="--icon-tone:#15803d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <div><strong>Ödeyince işaretle</strong><p>Üstteki büyük tutar, bu ay ödeyeceğin kalanı gösterir.</p></div>
+      </li>
+      <li>
+        <span class="welcome-icon" style="--icon-tone:#c2410c"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v4M17 3v4M4 10h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></span>
+        <div><strong>Hatırlatma kur</strong><p>Aboneliğe bas, "Takvime ekle"yi seç. Telefonun sana haber versin.</p></div>
+      </li>
+    </ul>
+    <p class="welcome-note" id="welcome-note"></p>
+    <button type="button" class="welcome-btn main" id="btn-welcome-start"></button>
+    <button type="button" class="welcome-btn" id="btn-welcome-samples">Örneklerle dene</button>
   </dialog>
 
   <!-- Subscription Quick Menu -->
@@ -2734,6 +2946,20 @@
         'Sistem teması seçildi': 'System theme selected',
         'Dil Türkçe oldu': 'Language set to English',
         'Dili değiştir': 'Change language',
+        'Turnly\'ye hoş geldin': 'Welcome to Turnly',
+        'Bütün aboneliklerin tek takvimde. Neyi, ne zaman, ne kadar ödeyeceğini gör.': 'All your subscriptions in one calendar. See what you pay, when, and how much.',
+        'Artıya bas, aboneliğini ekle': 'Tap plus to add a subscription',
+        'Netflix, Spotify gibi servislerin fiyatı hazır gelir.': 'Prices for services like Netflix and Spotify are filled in.',
+        'Ödeyince işaretle': 'Mark it when you pay',
+        'Üstteki büyük tutar, bu ay ödeyeceğin kalanı gösterir.': 'The big number at the top is what you still owe this month.',
+        'Hatırlatma kur': 'Set a reminder',
+        'Aboneliğe bas, "Takvime ekle"yi seç. Telefonun sana haber versin.': 'Tap a subscription and choose "Add to calendar". Your phone will remind you.',
+        'Arkada gördüğün abonelikler örnektir. Kayıtların yalnızca bu cihazda saklanır.': 'The subscriptions behind this window are samples. Your data stays on this device.',
+        'Kayıtların yalnızca bu cihazda saklanır.': 'Your data stays on this device.',
+        'Kendi listemi oluştur': 'Start my own list',
+        'Örneklerle dene': 'Try with samples',
+        'Anladım': 'Got it',
+        'Tanıtımı göster': 'Show introduction',
         'Dil: Türkçe. İngilizceye geç': 'Language: English. Switch to Turkish',
         'Öğrenci': 'Student',
         'Bireysel': 'Individual',
@@ -3201,9 +3427,11 @@
       }
 
       let hasSavedState = false;
+      let isFirstRun = false;
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
+          isFirstRun = raw === null;
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed.subs)) {
@@ -5537,6 +5765,65 @@
         showToast(tr('Dil Türkçe oldu'));
       });
 
+      // Tanıtım: ilk açılışta kendiliğinden, sonra ayarlardan açılır.
+      // Örnekleri silme seçeneği yalnızca ilk açılışta vardır
+      const elWelcome = document.getElementById('welcome');
+      const elWelcomeLang = document.getElementById('btn-welcome-lang');
+      elWelcomeLang.innerHTML = document.getElementById('btn-lang').innerHTML;
+
+      function renderWelcome() {
+        document.getElementById('welcome-note').textContent = isFirstRun
+          ? tr('Arkada gördüğün abonelikler örnektir. Kayıtların yalnızca bu cihazda saklanır.')
+          : tr('Kayıtların yalnızca bu cihazda saklanır.');
+        document.getElementById('btn-welcome-start').textContent = isFirstRun ? tr('Kendi listemi oluştur') : tr('Anladım');
+        document.getElementById('btn-welcome-samples').hidden = !isFirstRun;
+      }
+
+      function openWelcome() {
+        renderWelcome();
+        elWelcome.showModal();
+        elWelcome.scrollTop = 0;
+        elWelcome.focus({ preventScroll: true });
+      }
+
+      function closeWelcome() {
+        const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const fade = elWelcome.animate(
+          [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(16px) scale(0.96)' }],
+          { duration: still ? 0 : 200, easing: 'ease-in', fill: 'forwards' }
+        );
+        fade.onfinish = () => {
+          elWelcome.close();
+          fade.cancel();
+        };
+      }
+
+      // Geri tuşuyla kapanınca da örnekler kalır ve tanıtım bir daha kendiliğinden açılmaz
+      elWelcome.addEventListener('close', () => {
+        if (!isFirstRun) return;
+        isFirstRun = false;
+        saveState();
+      });
+
+      document.getElementById('btn-welcome-start').addEventListener('click', () => {
+        if (isFirstRun) {
+          state.subs = [];
+          renderAll();
+        }
+        closeWelcome();
+      });
+      document.getElementById('btn-welcome-samples').addEventListener('click', closeWelcome);
+      elWelcomeLang.addEventListener('click', () => {
+        lang = lang === 'tr' ? 'en' : 'tr';
+        applyLanguage();
+        renderWelcome();
+        if (!isFirstRun) saveState();
+      });
+      document.getElementById('btn-show-welcome').addEventListener('click', () => {
+        closeModal('modal-info');
+        openWelcome();
+      });
+
       // Initialize app
       // paidBefore tarihi bir kez yazılır; yoksa her açılışta ileri kayar
       if (hasSavedState) saveState();
@@ -5545,6 +5832,7 @@
       collectStaticTexts();
       initFormUI();
       applyLanguage();
+      if (isFirstRun) openWelcome();
     })();
   </script>
 
