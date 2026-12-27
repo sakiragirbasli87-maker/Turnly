@@ -308,6 +308,143 @@
     }
 
     /* Akışın dışında: içi değişince takvim zıplamaz */
+    /* Tutarın üstünde kendi ekseninde dönen para. Yer kaplamaz, takvimi itmez */
+    .coin {
+      /* Para üç kat büyük çizilip küçültülür; dönerken net kalır */
+      --size: 132px;
+      --thick: 16.2px;
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      perspective: 260px;
+      pointer-events: none;
+    }
+
+    .coin-body,
+    .coin-face,
+    .coin-edge {
+      position: absolute;
+      inset: 0;
+    }
+
+    .coin-body {
+      inset: calc((44px - var(--size)) / 2);
+      transform: scale3d(0.3333, 0.3333, 0.3333);
+      transform-style: preserve-3d;
+      animation: coinSpin 14s linear infinite;
+    }
+
+    .coin-face {
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #1140bd;
+      box-shadow: inset 0 0 0 2px rgba(140, 180, 255, 0.4);
+      color: #ffffff;
+      font-size: 63px;
+      font-weight: 700;
+      line-height: 1;
+      backface-visibility: hidden;
+      transform: translateZ(calc(var(--thick) / 2));
+    }
+
+    .coin-face.back {
+      transform: rotateY(180deg) translateZ(calc(var(--thick) / 2));
+    }
+
+    /* Dönerken yüzeyde gezen gölge ve ışık */
+    .coin-face::before,
+    .coin-face::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      opacity: 0;
+    }
+
+    .coin-face::before {
+      background: conic-gradient(from 60deg, rgba(0, 6, 40, 0.85), transparent 14% 38%, rgba(0, 6, 40, 0.85) 50%, transparent 64% 88%, rgba(0, 6, 40, 0.85));
+      animation: coinShade 7s linear infinite;
+    }
+
+    .coin-face::after {
+      background: conic-gradient(from 20deg, rgba(190, 218, 255, 0.95), transparent 11% 40%, rgba(190, 218, 255, 0.95) 50%, transparent 61% 89%, rgba(190, 218, 255, 0.95));
+      animation: coinShine 7s linear infinite;
+    }
+
+    .coin-ring,
+    .coin-sign {
+      position: relative;
+      z-index: 1;
+    }
+
+    .coin-ring {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .coin-edge {
+      top: calc(50% - var(--thick) / 2);
+      left: calc(50% - 8.2px);
+      width: 16.4px;
+      height: var(--thick);
+      background: var(--tone);
+      backface-visibility: hidden;
+      transform: rotateZ(var(--turn)) translateY(calc(var(--size) / -2 + 0.5px)) rotateX(90deg);
+    }
+
+    @keyframes coinSpin {
+      from {
+        transform: scale3d(0.3333, 0.3333, 0.3333) rotateY(0deg);
+      }
+
+      to {
+        transform: scale3d(0.3333, 0.3333, 0.3333) rotateY(360deg);
+      }
+    }
+
+    @keyframes coinShade {
+      0% { opacity: 0; transform: rotate(0deg); }
+      30% { opacity: 0.75; }
+      50% { opacity: 0.9; }
+      70% { opacity: 0.5; }
+      88%, 100% { opacity: 0; transform: rotate(80deg); }
+    }
+
+    @keyframes coinShine {
+      0%, 48% { opacity: 0; transform: rotate(-35deg); }
+      62% { opacity: 0.75; }
+      82% { opacity: 0.85; }
+      97%, 100% { opacity: 0; transform: rotate(45deg); }
+    }
+
+    /* Pencere açıkken boşuna dönmesin */
+    .modal-open .coin *,
+    .modal-open .coin *::before,
+    .modal-open .coin *::after {
+      animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .coin-body,
+      .coin-face::before,
+      .coin-face::after {
+        animation: none;
+      }
+
+      .coin-body {
+        transform: scale3d(0.3333, 0.3333, 0.3333) rotateY(24deg);
+      }
+    }
+
     /* Bayrak ve ayarlarla aynı hizada, sol üstte */
     .hero-actions {
       position: absolute;
@@ -2401,6 +2538,7 @@
 
     <!-- Hero Amount -->
     <section class="hero-metric">
+      <div class="coin" aria-hidden="true"><div class="coin-body" id="coin-body"></div></div>
       <div class="hero-amount" id="hero-amount">₺0,00</div>
       <div class="hero-subtitle" id="hero-subtitle">Bu ay kalan</div>
       <div class="hero-actions">
@@ -3568,6 +3706,22 @@
         }
       }
 
+      // Dönen para: iki yüz ve kenarı oluşturan ince şeritler
+      function initCoin() {
+        const face = side => `
+          <div class="coin-face ${side}">
+            <svg class="coin-ring" viewBox="0 0 44 44" fill="none" stroke="#ffffff" stroke-width="2.6"><path d="M18.2 7.5a15 15 0 0 0 0 29M25.8 7.5a15 15 0 0 1 0 29"/></svg>
+            <span class="coin-sign"></span>
+          </div>`;
+        const strips = 28;
+        const edge = Array.from({ length: strips }, (_, i) => {
+          // Yanlar aydınlık, alt ve üst koyu
+          const light = 9 + 36 * Math.sin(i / strips * 2 * Math.PI) ** 2;
+          return `<div class="coin-edge" style="--turn:${(i / strips * 360).toFixed(2)}deg; --tone:hsl(222 88% ${light.toFixed(0)}%)"></div>`;
+        });
+        document.getElementById('coin-body').innerHTML = face('front') + face('back') + edge.join('');
+      }
+
       let moneyFormatters = {};
       function formatMoney(amount, code = state.currency) {
         const cfg = CURRENCIES[code] || CURRENCIES.TRY;
@@ -3927,6 +4081,7 @@
 
         const { main, extra } = splitTotals(totals);
         elHeroAmount.textContent = main;
+        document.querySelectorAll('.coin-sign').forEach(sign => { sign.textContent = CURRENCIES[state.currency].symbol; });
         elHeroAmount.classList.toggle('long', main.length > 10);
         elHeroSubtitle.textContent = extra ? `${extra} · ${label}` : label;
         elJumpToday.classList.toggle('visible', !isCurrentMonth);
@@ -5903,6 +6058,7 @@
       if (hasSavedState) saveState();
       applyTheme(state.theme);
       initSpiralRings();
+      initCoin();
       collectStaticTexts();
       initFormUI();
       applyLanguage();
