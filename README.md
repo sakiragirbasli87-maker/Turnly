@@ -5,7 +5,7 @@ Spiral takvim arayüzlü, 3D sayfa çevirme animasyonlu, aydınlık/karanlık mo
 ## Özellikler
 - Spiral halkalı aylık takvim görünümü ve yumuşak yatay kaydırmalı ay geçişi
 - Aydınlık / Karanlık / Sistem tema desteği (varsayılan: Sistem)
-- Türkçe ve İngilizce arayüz (varsayılan: Türkçe, ayarlardan değişir)
+- Türkçe ve İngilizce arayüz (varsayılan: Türkçe, sağ üstteki bayrakla değişir)
 - Popüler markalar için hazır SVG logolar ve Aralık 2026 güncel plan fiyatları seçicisi (Claude, ChatGPT, Gemini, ElevenLabs, Spotify, Netflix, YouTube Premium, Disney+, HBO Max, TV+, Trendyol Plus, beIN Connect, TOD, Tabii, Google One, iCloud+, Amazon Prime, Notion, Figma, Dropbox)
 - Abonelik başına para birimi (₺, $, €); dövizli ücretler güncel kurla varsayılan para birimine çevrilir (kur: frankfurter.dev, yedek: currency-api; çevrimdışıyken son kur)
 - Ücretleri servis, kategori veya aya göre sıralayıp karşılaştıran sütun görünümü
