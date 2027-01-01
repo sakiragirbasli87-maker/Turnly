@@ -57,9 +57,12 @@
       --bar-height: 52px;
       --bar-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
       --glass-accent: rgba(0, 79, 208, 0.8);
-      --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(244, 244, 248, 0.48) 55%, rgba(255, 255, 255, 0.62));
-      --glass-edge: rgba(0, 0, 0, 0.1);
-      --glass-drop: 0 10px 28px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+      --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0.36));
+      --glass-edge: rgba(0, 0, 0, 0.09);
+      --glass-drop: 0 10px 26px rgba(0, 0, 0, 0.16), 0 2px 5px rgba(0, 0, 0, 0.07);
+      --glass-inner: inset 0 -7px 12px -7px rgba(20, 40, 90, 0.2), inset 0 6px 10px -6px rgba(255, 255, 255, 0.95);
+      --glass-rim: linear-gradient(135deg, #ffffff, rgba(255, 255, 255, 0.25) 30%, rgba(255, 255, 255, 0.15) 64%, #ffffff);
+      --glass-halo: rgba(255, 255, 255, 0.9);
       --bg-outer: #f5f5f7;
       --bg-app: #ffffff;
       --bg-card: #ffffff;
@@ -103,9 +106,12 @@
 
     /* Karanlık mod: gece mavisi */
     [data-theme="dark"] {
-      --glass-fill: linear-gradient(180deg, rgba(67, 76, 92, 0.62), rgba(39, 47, 62, 0.56) 55%, rgba(59, 68, 84, 0.6));
-      --glass-edge: rgba(255, 255, 255, 0.14);
-      --glass-drop: 0 12px 30px rgba(0, 0, 0, 0.55);
+      --glass-fill: linear-gradient(180deg, rgba(40, 52, 76, 0.34), rgba(16, 24, 40, 0.3) 50%, rgba(36, 47, 70, 0.34));
+      --glass-edge: rgba(255, 255, 255, 0.1);
+      --glass-drop: 0 12px 28px rgba(0, 0, 0, 0.5);
+      --glass-inner: inset 0 -8px 14px -8px rgba(150, 190, 255, 0.34), inset 0 7px 12px -7px rgba(255, 255, 255, 0.42);
+      --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.14) 30%, rgba(255, 255, 255, 0.08) 64%, rgba(255, 255, 255, 0.8));
+      --glass-halo: rgba(6, 13, 26, 0.85);
       --bg-outer: #060d1a;
       --bg-app: #0c1421;
       --bg-card: #19202f;
@@ -1177,10 +1183,21 @@
       padding: 0 6px;
       border-radius: 26px;
       background: var(--glass-fill);
-      -webkit-backdrop-filter: blur(12px) saturate(190%);
-      backdrop-filter: blur(12px) saturate(190%);
-      box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-drop);
+      -webkit-backdrop-filter: blur(5px) saturate(180%);
+      backdrop-filter: blur(5px) saturate(180%);
+      box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-inner), var(--glass-drop);
       isolation: isolate;
+    }
+
+    /* Kenarda ışığı kıran mercek (yalnızca Chromium; diğerleri bulanıklıkla kalır) */
+    .refracts .glass-bar {
+      backdrop-filter: url(#glass-lens) blur(1.8px) saturate(170%);
+    }
+
+    #glass-lens-defs {
+      position: absolute;
+      width: 0;
+      height: 0;
     }
 
     /* Işık alan kenar */
@@ -1192,7 +1209,7 @@
       z-index: -1;
       padding: 1.5px;
       border-radius: inherit;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.1) 32%, rgba(255, 255, 255, 0.05) 62%, rgba(255, 255, 255, 0.75));
+      background: var(--glass-rim);
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor;
       mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -1221,6 +1238,12 @@
       font-size: 11px;
       line-height: 1.2;
       font-weight: 600;
+      /* Saydam camda arkadaki yazıyla karışmasın */
+      text-shadow: 0 0 3px var(--glass-halo), 0 0 6px var(--glass-halo);
+    }
+
+    .glass-item svg {
+      filter: drop-shadow(0 0 2px var(--glass-halo));
     }
 
     .glass-add {
@@ -1261,7 +1284,8 @@
     }
 
     @media (prefers-reduced-transparency: reduce) {
-      .glass-bar {
+      .glass-bar,
+      .refracts .glass-bar {
         background: var(--bg-sheet);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
@@ -2609,6 +2633,22 @@
     </section>
   </main>
 
+  <!-- Cam menünün merceği: harita kenarda içeri doğru büker, renkler hafif ayrışır -->
+  <svg id="glass-lens-defs" aria-hidden="true">
+    <filter id="glass-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="soft"/>
+      <feImage id="glass-lens-map" x="0" y="0" preserveAspectRatio="none" result="map"/>
+      <feDisplacementMap in="soft" in2="map" scale="46" xChannelSelector="R" yChannelSelector="G" result="bend-r"/>
+      <feColorMatrix in="bend-r" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+      <feDisplacementMap in="soft" in2="map" scale="42" xChannelSelector="R" yChannelSelector="G" result="bend-g"/>
+      <feColorMatrix in="bend-g" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>
+      <feDisplacementMap in="soft" in2="map" scale="38" xChannelSelector="R" yChannelSelector="G" result="bend-b"/>
+      <feColorMatrix in="bend-b" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue"/>
+      <feBlend in="red" in2="green" mode="screen" result="red-green"/>
+      <feBlend in="red-green" in2="blue" mode="screen"/>
+    </filter>
+  </svg>
+
   <!-- Sabit cam menü çubuğu -->
   <nav class="glass-bar" aria-label="Hızlı işlemler">
     <button type="button" class="glass-item" id="btn-prices">
@@ -3704,6 +3744,54 @@
           unit.innerHTML = '<div class="spiral-wire"></div><div class="spiral-hole"></div>';
           container.appendChild(unit);
         }
+      }
+
+      // Cam menünün kırılma haritası: kırmızı yatay, yeşil dikey kayma; orta düz, kenar mercek
+      function initGlassLens() {
+        const bar = document.querySelector('.glass-bar');
+        const map = document.getElementById('glass-lens-map');
+        const chromium = /Chrome\//.test(navigator.userAgent) && CSS.supports('backdrop-filter', 'url(#glass-lens)');
+        if (!chromium) return;
+        let drawnWidth = 0;
+
+        const draw = () => {
+          const width = bar.offsetWidth;
+          const height = bar.offsetHeight;
+          if (!width || width === drawnWidth) return;
+          drawnWidth = width;
+          const canvas = document.createElement('canvas');
+          canvas.width = width * 2;
+          canvas.height = height * 2;
+          const ctx = canvas.getContext('2d');
+          const pixels = ctx.createImageData(canvas.width, canvas.height);
+          const radius = height / 2;
+          const bezel = 17;
+          for (let py = 0; py < canvas.height; py++) {
+            for (let px = 0; px < canvas.width; px++) {
+              const x = (px + 0.5) / 2;
+              const y = (py + 0.5) / 2;
+              // Çubuğun orta ekseninden uzaklık ve yön
+              const dx = x - Math.min(Math.max(x, radius), width - radius);
+              const dy = y - radius;
+              const far = Math.hypot(dx, dy) || 1;
+              const depth = Math.min(1, Math.max(0, (radius - far) / bezel));
+              const bend = 1 - Math.sqrt(1 - (1 - depth) ** 2);
+              const at = (py * canvas.width + px) * 4;
+              pixels.data[at] = 128 - dx / far * bend * 127;
+              pixels.data[at + 1] = 128 - dy / far * bend * 127;
+              pixels.data[at + 2] = 128;
+              pixels.data[at + 3] = 255;
+            }
+          }
+          ctx.putImageData(pixels, 0, 0);
+          map.setAttribute('width', width);
+          map.setAttribute('height', height);
+          map.setAttribute('href', canvas.toDataURL());
+        };
+
+        draw();
+        window.addEventListener('resize', draw);
+        document.documentElement.classList.add('refracts');
       }
 
       // Dönen para: iki yüz ve kenarı oluşturan ince şeritler
@@ -6059,6 +6147,7 @@
       applyTheme(state.theme);
       initSpiralRings();
       initCoin();
+      initGlassLens();
       collectStaticTexts();
       initFormUI();
       applyLanguage();
